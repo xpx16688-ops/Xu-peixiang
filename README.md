@@ -88,12 +88,20 @@ Then open <http://localhost:3000>. Useful endpoints:
   Turbo Frame search/filter results
 - `GET /up` — health check (returns HTTP 200)
 
-The development server uses port 3000 by default. `PORT` is read from the
-process environment by `bin/dev` and Puma before dotenv loads `.env`, so
-setting it only in `.env` will not change the listening port. Set it in your
-shell instead:
+The development server uses port 3000 by default. The two run methods read
+`PORT` differently:
+
+- `bin/dev` exports `PORT` from its own shell environment (default 3000), so a
+  `PORT` value that exists only in `.env` does **not** change `bin/dev`'s
+  port. Set it in the shell for `bin/dev`: `PORT=4000 bin/dev`.
+- `ruby bin/rails server` loads `.env` through dotenv-rails, so `PORT` in
+  `.env` does change its listening port. A `PORT` set in the shell takes
+  precedence in both cases.
+
+Examples for a direct server and for `bin/dev`:
 
 ```powershell
+# Powershell: direct server with a shell override
 $env:PORT = 4000
 ruby bin/rails server
 ```
@@ -132,16 +140,17 @@ and `config/master.key` are ignored by Git; never commit real secrets.
 | Variable | Purpose | Default |
 |---|---|---|
 | `APP_NAME` | Page title and site name | `CampusFound` |
-| `PORT` | Port for `bin/dev` and Puma (shell env only; not read from `.env`) | `3000` |
+| `PORT` | Port for `bin/dev` (shell/default only) and `ruby bin/rails server` (`.env` or shell; shell wins) | `3000` |
 | `RAILS_MAX_THREADS` | Puma threads / SQLite pool | Puma: `3`; SQLite pool: `5` |
 | `DATABASE_URL` | Optional SQLite database URI override | `storage/development.sqlite3` |
 | `RAILS_MASTER_KEY` | Only if `config/master.key` is not deployed | not set |
 
-`APP_NAME`, `RAILS_MAX_THREADS`, `DATABASE_URL` (when uncommented), and
-`RAILS_MASTER_KEY` are loaded from `.env` by dotenv-rails in development/test;
-process environment variables take precedence. `PORT` is read earlier by
-`bin/dev`/Puma and must be set in the shell. The values in `.env.example` are
-safe placeholders.
+`APP_NAME`, `RAILS_MAX_THREADS`, `DATABASE_URL` (when uncommented), `PORT`
+(for a direct `ruby bin/rails server`), and `RAILS_MASTER_KEY` are loaded from
+`.env` by dotenv-rails in development/test; process environment variables take
+precedence. `bin/dev` sets `PORT` from its own shell before starting its child
+processes, so set `PORT` in the shell when using `bin/dev`. The values in
+`.env.example` are safe placeholders.
 
 ## Database schema
 
