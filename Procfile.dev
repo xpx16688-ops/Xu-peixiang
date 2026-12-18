@@ -1,2 +1,2 @@
-web: env RUBY_DEBUG_OPEN=true bin/rails server
+web: ruby bin/rails server
 js: npm run build -- --watch

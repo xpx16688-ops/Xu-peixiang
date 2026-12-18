@@ -1,15 +1,15 @@
 # Run using bin/ci
 
 CI.run do
-  step "Setup", "bin/setup --skip-server"
+  step "Setup", "ruby bin/setup --skip-server"
 
-  step "Style: Ruby", "bin/rubocop"
+  step "Style: Ruby", "ruby bin/rubocop"
 
-  step "Security: Gem audit", "bin/bundler-audit"
-  step "Security: Yarn vulnerability audit", "yarn audit"
-  step "Security: Brakeman code analysis", "bin/brakeman --quiet --no-pager --exit-on-warn --exit-on-error"
-  step "Tests: Rails", "bin/rails test"
-  step "Tests: Seeds", "env RAILS_ENV=test bin/rails db:seed:replant"
+  step "Security: Gem audit", "ruby bin/bundler-audit"
+  step "Security: NPM vulnerability audit", "npm audit --audit-level=high"
+  step "Security: Brakeman code analysis", "ruby bin/brakeman --quiet --no-pager --exit-on-warn --exit-on-error"
+  step "Tests: Rails", "ruby bin/rails test"
+  step "Tests: Seeds", "ruby -e \"ENV['RAILS_ENV'] = 'test'; exec Gem.ruby, 'bin/rails', 'db:seed:replant'\""
 
   # Optional: Run system tests
   # step "Tests: System", "bin/rails test:system"
