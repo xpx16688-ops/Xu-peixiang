@@ -1,0 +1,27 @@
+<article class="item-card">
+  <div class="item-card__top">
+    <span class="badge badge--<%= item.kind %>"><%= item.kind.capitalize %></span>
+    <span class="status status--<%= item.status %>"><%= item.status.capitalize %></span>
+  </div>
+
+  <h3 class="item-card__title"><%= item.title %></h3>
+  <p class="item-card__meta">
+    <%= item.category %> <span aria-hidden="true">·</span> <%= item.location %>
+  </p>
+  <p class="item-card__description"><%= truncate(item.description, length: 125) %></p>
+
+  <dl class="item-card__details">
+    <div>
+      <dt>Reported</dt>
+      <dd><%= item.occurred_on.strftime("%Y-%m-%d") %></dd>
+    </div>
+    <div>
+      <dt>Posted by</dt>
+      <dd><%= item.user.name %></dd>
+    </div>
+    <div>
+      <dt>Claims</dt>
+      <dd><%= item.claims.size %></dd>
+    </div>
+  </dl>
+</article>
