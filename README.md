@@ -6,7 +6,8 @@ and follow claims for an item. This repository is the Task 5 project setup for
 the final project: the topic, data model, a working Rails + Turbo application,
 and the delivery tooling are in place.
 
-For the short project brief, see [`PROJECT_BRIEF.md`](PROJECT_BRIEF.md).
+For the short project brief, see [`PROJECT_BRIEF.md`](PROJECT_BRIEF.md)
+([one-page PDF](docs/CampusFound_Project_Brief.pdf)).
 
 ![CampusFound home page](docs/screenshots/home.png)
 

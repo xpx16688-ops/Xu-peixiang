@@ -22,9 +22,23 @@ Node.js 26.15.0, npm 11.21.3, SQLite.
 | HTTP smoke checks | `GET /up`, `GET /`, `GET /items?...` | 200; `/` shows 4 seeded items; filters return matching cards |
 | `bin/dev` (Git Bash) | `bin/dev` with web + js processes | both processes start; `/up` 200 and JS/CSS assets 200 |
 
-## Clean-clone verification (pending)
+## Clean-clone verification (completed)
 
-This section will record the final check performed from a fresh clone using
-only the commands documented in the README. The check will cover dependency
-installation, `ruby bin/rails db:setup`, the test suite, server boot, `/up`,
-and the home page/search results.
+Performed from a fresh `git clone` of this repository into a temporary
+directory. The clone contained no `.env`, `config/master.key`, `node_modules`,
+SQLite database, or built JavaScript.
+
+| Step | Command | Result |
+|---|---|---|
+| Install Ruby dependencies | `bundle install` | exit 0; 20 Gemfile dependencies, 106 gems installed |
+| Install JavaScript dependencies | `npm ci` | exit 0 |
+| Create and seed database | `ruby bin/rails db:setup` | exit 0; created `storage/development.sqlite3` and `storage/test.sqlite3`; seeded 3 users, 4 items, 4 claims |
+| Run tests | `ruby bin/rails test` | 34 runs, 129 assertions, 0 failures, 0 errors, 0 skips |
+| Start web + JS processes | Git Bash `bin/dev` (with `PORT=3111`) | `web.1` (Puma) and `js.1` (esbuild watch) both started; esbuild watcher reported its build finished |
+| Health check | `GET /up` | 200 |
+| Home page | `GET /` | 200; 4 item cards; seeded item "Black foldable umbrella" visible |
+| Filtered request | `GET /items?kind=found&status=open` | 200; 1 matching card |
+| Assets | CSS and JS URLs linked from `/` | both 200 |
+
+After the run, `git status` in the clone is clean; only ignored runtime files
+(database, logs, built assets) were created.
