@@ -1,10 +1,10 @@
-<% content_for :title, "CampusFound - Campus lost and found" %>
+<% content_for :title, "#{app_name} - Campus lost and found" %>
 
 <header class="site-header">
   <div class="container site-header__inner">
-    <a class="brand" href="<%= root_path %>" aria-label="CampusFound home">
+    <a class="brand" href="<%= root_path %>" aria-label="<%= app_name %> home">
       <span class="brand__mark" aria-hidden="true">CF</span>
-      <span>CampusFound</span>
+      <span><%= app_name %></span>
     </a>
     <p class="site-header__note">Campus Lost &amp; Found</p>
   </div>
@@ -105,7 +105,7 @@
 
 <footer class="site-footer">
   <div class="container site-footer__inner">
-    <p>CampusFound - a small campus lost &amp; found board.</p>
+    <p><%= app_name %> - a small campus lost &amp; found board.</p>
     <p>Built with Rails + Hotwire.</p>
   </div>
 </footer>

@@ -32,6 +32,9 @@ gem "thruster", require: false
 gem "image_processing", "~> 2.3"
 
 group :development, :test do
+  # Loads values from .env in development/test; .env is git-ignored.
+  gem "dotenv-rails"
+
   # See https://guides.rubyonrails.org/debugging_rails_applications.html#debugging-with-the-debug-gem
   gem "debug", platforms: %i[ mri windows ], require: "debug/prelude"
 
