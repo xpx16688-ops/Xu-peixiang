@@ -36,6 +36,11 @@ Tested with:
 - **Git**.
 - SQLite is embedded; no separate database server is needed.
 
+First-time `bundle install` and `npm ci` need access to the RubyGems and npm
+registries (or warm caches). Running `ruby bin/rails test` also triggers the
+JavaScript build through jsbundling-rails, so Node/npm is required for tests
+too. The security audit steps need network access.
+
 ## Setup
 
 Commands below use `ruby bin/rails ...` so they work in PowerShell, Git Bash,
@@ -79,13 +84,26 @@ ruby bin/rails server
 Then open <http://localhost:3000>. Useful endpoints:
 
 - `GET /` — home page with the seeded items and search/filter panel
-- `GET /items?q=umbrella&kind=found&status=open&category=Accessories` —
+- `GET /items?q=umbrella&kind=lost&status=open&category=Accessories` —
   Turbo Frame search/filter results
 - `GET /up` — health check (returns HTTP 200)
 
-The development server uses port 3000 by default; set `PORT` in `.env` to
-change it. `GET /up` should return 200 and `/` should show the four seeded
-items.
+The development server uses port 3000 by default. `PORT` is read from the
+process environment by `bin/dev` and Puma before dotenv loads `.env`, so
+setting it only in `.env` will not change the listening port. Set it in your
+shell instead:
+
+```powershell
+$env:PORT = 4000
+ruby bin/rails server
+```
+
+```bash
+PORT=4000 bin/dev
+PORT=4000 ruby bin/rails server
+```
+
+`GET /up` should return 200 and `/` should show the four seeded items.
 
 ## Test and checks
 
@@ -97,8 +115,10 @@ ruby bin/brakeman --quiet --no-pager --exit-on-warn --exit-on-error
 ruby bin/ci
 ```
 
-`ruby bin/rails test` runs the model and integration tests. If a test database
-was left in a stale state, run `ruby bin/rails db:test:prepare` once first.
+`ruby bin/rails test` runs the model and integration tests, and through
+jsbundling-rails also runs the JavaScript install/build step. If a test
+database was left in a stale state, run `ruby bin/rails db:test:prepare` once
+first.
 
 `ruby bin/ci` runs the complete local CI: setup, Ruby style, gem and npm
 vulnerability audits, Brakeman, Rails tests, and seed replanting in the test
@@ -112,12 +132,16 @@ and `config/master.key` are ignored by Git; never commit real secrets.
 | Variable | Purpose | Default |
 |---|---|---|
 | `APP_NAME` | Page title and site name | `CampusFound` |
-| `PORT` | Port for `bin/dev` and Puma | `3000` |
-| `RAILS_MAX_THREADS` | Puma threads / SQLite pool | `5` |
+| `PORT` | Port for `bin/dev` and Puma (shell env only; not read from `.env`) | `3000` |
+| `RAILS_MAX_THREADS` | Puma threads / SQLite pool | Puma: `3`; SQLite pool: `5` |
 | `DATABASE_URL` | Optional SQLite database URI override | `storage/development.sqlite3` |
 | `RAILS_MASTER_KEY` | Only if `config/master.key` is not deployed | not set |
 
-The values in `.env.example` are safe placeholders.
+`APP_NAME`, `RAILS_MAX_THREADS`, `DATABASE_URL` (when uncommented), and
+`RAILS_MASTER_KEY` are loaded from `.env` by dotenv-rails in development/test;
+process environment variables take precedence. `PORT` is read earlier by
+`bin/dev`/Puma and must be set in the shell. The values in `.env.example` are
+safe placeholders.
 
 ## Database schema
 

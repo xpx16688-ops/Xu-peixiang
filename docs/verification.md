@@ -34,6 +34,7 @@ SQLite database, or built JavaScript.
 | Install JavaScript dependencies | `npm ci` | exit 0 |
 | Create and seed database | `ruby bin/rails db:setup` | exit 0; created `storage/development.sqlite3` and `storage/test.sqlite3`; seeded 3 users, 4 items, 4 claims |
 | Run tests | `ruby bin/rails test` | 34 runs, 129 assertions, 0 failures, 0 errors, 0 skips |
+| Full local CI | `ruby bin/ci` | passed (all seven steps) |
 | Start web + JS processes | Git Bash `bin/dev` (with `PORT=3111`) | `web.1` (Puma) and `js.1` (esbuild watch) both started; esbuild watcher reported its build finished |
 | Health check | `GET /up` | 200 |
 | Home page | `GET /` | 200; 4 item cards; seeded item "Black foldable umbrella" visible |
