@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_18_215700) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_220100) do
   create_table "claims", force: :cascade do |t|
     t.integer "item_id", null: false
     t.integer "claimant_id", null: false
@@ -19,7 +19,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_215700) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["claimant_id"], name: "index_claims_on_claimant_id"
-    t.index ["item_id", "claimant_id"], name: "index_claims_on_item_id_and_claimant_id"
+    t.index ["item_id", "claimant_id"], name: "index_claims_on_item_id_and_claimant_id", unique: true
     t.index ["item_id"], name: "index_claims_on_item_id"
     t.check_constraint "status IN ('pending', 'approved', 'rejected')", name: "claims_status_check"
   end
@@ -48,7 +48,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_215700) do
     t.string "role", default: "student", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["email"], name: "index_users_on_email", unique: true
+    t.index "lower(trim(email))", name: "index_users_on_normalized_email", unique: true
     t.check_constraint "role IN ('student', 'staff')", name: "users_role_check"
   end
 

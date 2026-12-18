@@ -6,4 +6,15 @@ class Claim < ApplicationRecord
 
   validates :message, presence: true
   validates :status, inclusion: { in: STATUSES }
+  validates :claimant_id, uniqueness: { scope: :item_id, message: "has already submitted a claim for this item" }
+
+  validate :claimant_is_not_item_owner
+
+  private
+
+  def claimant_is_not_item_owner
+    return if item.blank? || claimant_id.blank?
+
+    errors.add(:claimant_id, "can't be the item owner") if item.user_id == claimant_id
+  end
 end

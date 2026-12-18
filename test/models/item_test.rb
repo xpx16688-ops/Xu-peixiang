@@ -25,6 +25,14 @@ class ItemTest < ActiveSupport::TestCase
     end
   end
 
+  test "requires a user" do
+    item = items(:umbrella)
+    item.user = nil
+
+    assert_not item.valid?
+    assert_includes item.errors[:user], "must exist"
+  end
+
   test "rejects an unknown kind" do
     item = items(:umbrella)
     item.kind = "borrowed"
@@ -46,5 +54,28 @@ class ItemTest < ActiveSupport::TestCase
 
     assert_equal users(:maya), item.user
     assert_includes item.claims, claims(:umbrella_sighting)
+  end
+
+  test "newest_first returns the newest item first" do
+    newer = Item.create!(
+      user: users(:maya),
+      title: "Newly listed item",
+      description: "A newly listed item.",
+      kind: "lost",
+      category: "Accessories",
+      location: "Main Library",
+      occurred_on: Date.new(2026, 12, 18),
+      status: "open",
+      created_at: 1.hour.from_now,
+      updated_at: 1.hour.from_now
+    )
+
+    assert_equal newer, Item.newest_first.first
+  end
+
+  test "destroys its claims when destroyed" do
+    assert_difference "Claim.count", -1 do
+      items(:umbrella).destroy!
+    end
   end
 end
