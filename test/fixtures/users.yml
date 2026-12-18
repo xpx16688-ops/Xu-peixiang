@@ -1,0 +1,14 @@
+maya:
+  name: Maya Chen
+  email: maya@example.edu
+  role: student
+
+liam:
+  name: Liam Patel
+  email: liam@example.edu
+  role: student
+
+desk:
+  name: Campus Lost & Found Desk
+  email: lost-found@example.edu
+  role: staff

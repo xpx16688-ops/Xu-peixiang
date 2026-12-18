@@ -1,0 +1,11 @@
+umbrella_sighting:
+  item: umbrella
+  claimant: liam
+  message: I saw a similar umbrella at the library front desk.
+  status: pending
+
+id_card_claim:
+  item: id_card
+  claimant: maya
+  message: That ID card has my name on it.
+  status: approved

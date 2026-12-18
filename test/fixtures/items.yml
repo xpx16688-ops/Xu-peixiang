@@ -1,0 +1,19 @@
+umbrella:
+  user: maya
+  title: Black foldable umbrella
+  description: Compact black umbrella with a wooden handle.
+  kind: lost
+  category: Accessories
+  location: Main Library entrance
+  occurred_on: 2026-12-15
+  status: open
+
+id_card:
+  user: liam
+  title: Student ID card
+  description: Found on a table in the cafeteria.
+  kind: found
+  category: Documents
+  location: Cafeteria, table 4
+  occurred_on: 2026-12-16
+  status: claimed
