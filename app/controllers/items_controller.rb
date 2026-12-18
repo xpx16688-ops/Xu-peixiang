@@ -7,10 +7,14 @@ class ItemsController < ApplicationController
     @query = params[:q].to_s.strip
 
     @items = Item.includes(:user, :claims).newest_first
-    @items = @items.where(
-      "title LIKE :q OR description LIKE :q OR category LIKE :q OR location LIKE :q",
-      q: "%#{ActiveRecord::Base.sanitize_sql_like(@query)}%"
-    ) if @query.present?
+    if @query.present?
+      pattern = "%#{ActiveRecord::Base.sanitize_sql_like(@query, "!")}%"
+      @items = @items.where(
+        "title LIKE :q ESCAPE '!' OR description LIKE :q ESCAPE '!' " \
+        "OR category LIKE :q ESCAPE '!' OR location LIKE :q ESCAPE '!'",
+        q: pattern
+      )
+    end
     @items = @items.where(kind: @kind) if @kind
     @items = @items.where(status: @status) if @status
     @items = @items.where(category: @category) if @category
