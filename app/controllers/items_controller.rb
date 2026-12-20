@@ -13,7 +13,7 @@ class ItemsController < ApplicationController
     @status = params[:status] if Item::STATUSES.include?(params[:status])
     @category = params[:category] if @categories.include?(params[:category])
     @sort = SORTS.key?(params[:sort]) ? params[:sort] : "newest"
-    @query = params[:q].to_s.strip
+    @query = params[:q].is_a?(String) ? params[:q].strip : ""
 
     items = Item.includes(:user, :claims).public_send(SORTS[@sort])
     if @query.present?
@@ -87,11 +87,13 @@ class ItemsController < ApplicationController
   end
 
   def page_number
-    [ params[:page].to_i, 1 ].max
+    raw = params[:page]
+    (raw.is_a?(String) ? raw.to_i : 1).clamp(1, 10_000)
   end
 
   def per_page
-    requested = params[:per_page].to_i
+    raw = params[:per_page]
+    requested = raw.is_a?(String) ? raw.to_i : 0
     requested = PER_PAGE_DEFAULT if requested <= 0
     [ requested, PER_PAGE_MAX ].min
   end

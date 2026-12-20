@@ -73,6 +73,27 @@ class ItemTest < ActiveSupport::TestCase
     assert_equal newer, Item.newest_first.first
   end
 
+  test "newest_first and oldest_first use id as a deterministic tie-breaker" do
+    timestamp = Time.zone.local(2026, 12, 20, 10, 0, 0)
+    attributes = {
+      user: users(:maya),
+      description: "Tie-breaker item.",
+      kind: "lost",
+      category: "Books",
+      location: "Annex",
+      occurred_on: Date.new(2026, 12, 20),
+      status: "open",
+      created_at: timestamp,
+      updated_at: timestamp
+    }
+    first = Item.create!(attributes.merge(title: "Tie item one"))
+    second = Item.create!(attributes.merge(title: "Tie item two"))
+    ids = [ first.id, second.id ]
+
+    assert_equal [ second.id, first.id ], Item.where(id: ids).newest_first.pluck(:id)
+    assert_equal [ first.id, second.id ], Item.where(id: ids).oldest_first.pluck(:id)
+  end
+
   test "destroys its claims when destroyed" do
     assert_difference "Claim.count", -1 do
       items(:umbrella).destroy!

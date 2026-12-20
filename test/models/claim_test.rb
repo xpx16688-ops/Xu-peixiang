@@ -76,4 +76,28 @@ class ClaimTest < ActiveSupport::TestCase
     assert_not claim.valid?
     assert_includes claim.errors[:claimant_id], "can't be the item owner"
   end
+
+  test "newest_first and oldest_first order by creation time and id" do
+    timestamp = Time.zone.local(2026, 12, 20, 10, 0, 0)
+    first = Claim.create!(
+      item: items(:umbrella),
+      claimant: users(:desk),
+      message: "First tie claim.",
+      status: "pending",
+      created_at: timestamp,
+      updated_at: timestamp
+    )
+    second = Claim.create!(
+      item: items(:umbrella),
+      claimant: users(:sam),
+      message: "Second tie claim.",
+      status: "pending",
+      created_at: timestamp,
+      updated_at: timestamp
+    )
+    ids = [ first.id, second.id ]
+
+    assert_equal [ second.id, first.id ], Claim.where(id: ids).newest_first.pluck(:id)
+    assert_equal [ first.id, second.id ], Claim.where(id: ids).oldest_first.pluck(:id)
+  end
 end

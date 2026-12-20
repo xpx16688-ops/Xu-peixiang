@@ -153,9 +153,11 @@ class UserTest < ActiveSupport::TestCase
   end
 
   test "database cascade removes owned items and claims when a user is deleted" do
-    user = users(:desk)
+    user = users(:liam)
     item_ids = user.items.pluck(:id)
     claim_ids = Claim.where(claimant_id: user.id).or(Claim.where(item_id: item_ids)).pluck(:id)
+    assert_not_empty item_ids
+    assert_not_empty claim_ids
 
     User.where(id: user.id).delete_all
 

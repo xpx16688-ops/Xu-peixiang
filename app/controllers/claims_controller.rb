@@ -44,7 +44,11 @@ class ClaimsController < ApplicationController
   end
 
   def update
-    if @claim.update(claim_update_params)
+    attributes = claim_update_params
+    if attributes.empty?
+      @claim.errors.add(:base, "No permitted changes were submitted.")
+      render :edit, status: :unprocessable_entity
+    elsif @claim.update(attributes)
       redirect_to @claim, notice: "Claim was successfully updated."
     else
       render :edit, status: :unprocessable_entity
@@ -88,11 +92,13 @@ class ClaimsController < ApplicationController
   end
 
   def page_number
-    [ params[:page].to_i, 1 ].max
+    raw = params[:page]
+    (raw.is_a?(String) ? raw.to_i : 1).clamp(1, 10_000)
   end
 
   def per_page
-    requested = params[:per_page].to_i
+    raw = params[:per_page]
+    requested = raw.is_a?(String) ? raw.to_i : 0
     requested = PER_PAGE_DEFAULT if requested <= 0
     [ requested, PER_PAGE_MAX ].min
   end
