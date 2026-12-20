@@ -19,7 +19,8 @@ envelope. Query and form parameter names are `snake_case`.
   errors appear in `.form-errors` and the entered values are retained.
 - `404` is returned for missing records; `403` is returned for an
   authenticated user who lacks permission; guests are redirected (`302`) to
-  `/login`, and the requested path is restored after login.
+  `/login`. The requested path is restored after login for GET/HEAD requests;
+  guests attempting a mutating request return to `/` after login.
 - Pagination uses Kaminari with `page` and `per_page` query parameters.
   `per_page` defaults to `10`, is capped at `50`, and invalid/missing values
   fall back safely. Page numbers are clamped to `1..10000`.

@@ -199,9 +199,10 @@ ruby bin/ci
 ```
 
 `ruby bin/rails test` runs the model and request tests, and through
-jsbundling-rails also runs the JavaScript install/build step. If a test
-database was left in a stale state, run `ruby bin/rails db:test:prepare` once
-first. The latest full output is saved in [`docs/test-run.txt`](docs/test-run.txt).
+jsbundling-rails also runs the JavaScript install/build step. Run
+`ruby bin/rails db:setup` first (or `ruby bin/rails db:test:prepare` if the test
+database does not exist or was left in a stale state). The latest full output
+is saved in [`docs/test-run.txt`](docs/test-run.txt).
 
 `ruby bin/ci` runs the complete local CI: setup, Ruby style, gem and npm
 vulnerability audits, Brakeman, Rails tests, and seed replanting in the test

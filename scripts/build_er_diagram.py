@@ -174,7 +174,7 @@ def build_svg() -> str:
         'arrows point to the child (many) side · all three foreign keys use '
         'ON DELETE CASCADE</text>',
         '<text x="1230" y="862" font-family="Segoe UI, Arial, sans-serif" '
-        'font-size="12" fill="#94a3b8" text-anchor="end">generated from db/schema.rb</text>',
+        'font-size="12" fill="#94a3b8" text-anchor="end">reflects db/schema.rb</text>',
         "</svg>",
     ])
     return "\n".join(parts)

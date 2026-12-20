@@ -96,11 +96,13 @@ per item and prevent an item owner from claiming their own item.
 ## Deletion policy
 
 Deleting a user cascades to their items and their claims; deleting an item
-cascades to its claims. Models also declare `dependent: :destroy`, so
-ActiveRecord callbacks and direct SQL deletes both keep the database
-consistent. The foreign-key migration disables referential-integrity checks
-outside its transaction on SQLite because Rails rebuilds tables during FK
-changes; it re-enables them and checks all foreign keys before finishing.
+cascades to its claims. These cascades are enforced by the database foreign
+keys for direct SQL deletes. Models also declare `dependent: :destroy`, which
+removes dependent rows through ActiveRecord callbacks when records are
+destroyed through the models. The foreign-key migration disables
+referential-integrity checks outside its transaction on SQLite because Rails
+rebuilds tables during FK changes; it re-enables them and checks all foreign
+keys before finishing.
 
 ## Normalization and derived values
 
