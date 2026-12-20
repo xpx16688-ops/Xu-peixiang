@@ -15,6 +15,24 @@ class CampusFoundFlowTest < ApplicationSystemTestCase
     assert_selector ".item-card", count: 2
     assert_field "Keyword", with: ""
     assert_selector "#items_results_heading:focus"
+
+    select "Oldest first", from: "Sort"
+    assert_selector "#sort:focus"
+    assert_includes page.current_url, "sort=oldest"
+  end
+
+  test "pagination links update the item frame without reloading the page" do
+    visit items_path(per_page: 1)
+    assert_selector ".item-card", count: 1
+    page.execute_script("window.__task7PaginationMarker = 'still-here'")
+
+    within("turbo-frame#items_list") do
+      find("a[rel='next']", match: :first).click
+    end
+
+    assert_selector ".item-card", count: 1
+    assert_includes page.current_url, "page=2"
+    assert_equal "still-here", evaluate_script("window.__task7PaginationMarker")
   end
 
   test "member creates, edits, and deletes an item with confirmation" do
@@ -24,7 +42,7 @@ class CampusFoundFlowTest < ApplicationSystemTestCase
     assert_current_path new_item_path
 
     click_button "Create item"
-    assert_selector "p.field__error[data-client-error-for='item_title']"
+    assert_selector "p.field__error[data-client-error-for='item_title']", text: "This field is required."
     assert_current_path new_item_path
 
     fill_in "Title", with: "Task 7 demo backpack"
@@ -103,6 +121,26 @@ class CampusFoundFlowTest < ApplicationSystemTestCase
     assert_text "Claim was successfully updated."
     assert_equal "still-here", evaluate_script("window.__task7Marker")
     assert_equal "approved", claim.reload.status
+  end
+
+  test "claimant can edit and withdraw a claim with confirmation" do
+    sign_in_as "liam@example.edu"
+    claim = claims(:umbrella_sighting)
+    visit claim_path(claim)
+
+    click_link "Edit"
+    fill_in "Message", with: "Updated claim message."
+    click_button "Save changes"
+
+    assert_text "Claim was successfully updated."
+    assert_text "Updated claim message."
+
+    accept_confirm do
+      click_button "Withdraw"
+    end
+    assert_current_path claims_path
+    assert_text "Claim was successfully withdrawn."
+    assert_nil Claim.find_by(id: claim.id)
   end
 
   test "failed frame request shows a readable error and can be retried" do

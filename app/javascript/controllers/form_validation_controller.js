@@ -47,7 +47,7 @@ export default class extends Controller {
       wrapper.appendChild(error)
     }
 
-    error.textContent = field.validationMessage
+    error.textContent = this.messageFor(field)
     field.dataset.clientInvalid = "true"
     field.setAttribute("aria-invalid", "true")
 
@@ -85,5 +85,19 @@ export default class extends Controller {
 
     const wrapper = field.closest(".field") || field.parentElement
     if (!wrapper?.querySelector("[data-field-error-for]")) field.removeAttribute("aria-invalid")
+  }
+
+  messageFor(field) {
+    const validity = field.validity
+    if (validity.valueMissing) return "This field is required."
+    if (validity.typeMismatch) {
+      return field.type === "email" ? "Enter a valid email address." : "Enter a valid value."
+    }
+    if (validity.tooShort) return `Use at least ${field.minLength} characters.`
+    if (validity.tooLong) return `Use at most ${field.maxLength} characters.`
+    if (validity.patternMismatch) return "Use the requested format."
+    if (validity.rangeUnderflow) return `Enter a value of at least ${field.min}.`
+    if (validity.rangeOverflow) return `Enter a value of at most ${field.max}.`
+    return "Please check this field."
   }
 }

@@ -1144,8 +1144,15 @@ turbo-frame[aria-busy="true"] > .frame-loading {
 }
 
 @media (max-width: 620px) {
+  .site-header__inner {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
   .site-nav {
     justify-content: flex-start;
+    width: 100%;
   }
 
   .search-form,
