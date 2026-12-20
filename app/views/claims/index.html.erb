@@ -6,6 +6,7 @@
   <p class="page-heading__lede">Review claim requests for lost and found items across campus.</p>
 </div>
 
+<%= turbo_frame_tag "claims_list", data: { turbo_action: "advance" } do %>
 <section class="panel search-panel" aria-label="Filter claims">
   <%= form_with url: claims_path, method: :get, class: "search-form search-form--claims",
                 data: { controller: "search-form", turbo_frame: "claims_list" } do |form| %>
@@ -50,10 +51,9 @@
   <% end %>
 </section>
 
-<%= turbo_frame_tag "claims_list", data: { turbo_action: "advance" } do %>
   <section class="results" aria-label="Claims">
     <div class="results__header">
-      <h2><%= pluralize(@claims.size, "claim") %></h2>
+      <h2><%= pluralize(@claims.total_count, "claim") %></h2>
       <p class="results__hint">Only signed-in users can view claim requests.</p>
     </div>
 

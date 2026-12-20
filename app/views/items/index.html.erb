@@ -21,6 +21,7 @@
   </div>
 </section>
 
+<%= turbo_frame_tag "items_list", data: { turbo_action: "advance" } do %>
 <section class="panel search-panel" aria-label="Search items">
   <%= form_with url: items_path, method: :get, class: "search-form",
                 data: { controller: "search-form", turbo_frame: "items_list" } do |form| %>
@@ -83,10 +84,9 @@
   <% end %>
 </section>
 
-<%= turbo_frame_tag "items_list", data: { turbo_action: "advance" } do %>
   <section class="results" aria-label="Items">
     <div class="results__header">
-      <h2><%= pluralize(@items.size, "item") %></h2>
+      <h2><%= pluralize(@items.total_count, "item") %></h2>
       <p class="results__hint">Showing lost and found reports from across campus.</p>
     </div>
 

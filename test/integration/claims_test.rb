@@ -34,7 +34,9 @@ class ClaimsTest < ActionDispatch::IntegrationTest
     assert_select 'turbo-frame#claims_list[data-turbo-action="advance"]'
     assert_select ".claim-card", count: 2
     assert_select 'form.search-form--claims[data-controller="search-form"][data-turbo-frame="claims_list"]'
+    assert_select 'turbo-frame#claims_list form.search-form--claims[data-turbo-frame="claims_list"]'
     assert_select 'select[data-action="change->search-form#submit"]', count: 3
+    assert_select 'turbo-frame#claims_list a[data-turbo-frame="_top"]', count: 4
 
     get claims_path(status: "approved")
     assert_select ".claim-card", count: 1
@@ -105,7 +107,7 @@ class ClaimsTest < ActionDispatch::IntegrationTest
 
     assert_response :unprocessable_entity
     assert_select ".form-errors", text: /Message can't be blank/
-    assert_select "select[name='claim[item_id]']"
+    assert_select "select[name='claim[item_id]'] option[selected][value='#{item.id}']"
     assert_select "textarea[name='claim[message]']"
   end
 
@@ -188,6 +190,25 @@ class ClaimsTest < ActionDispatch::IntegrationTest
       delete claim_path(claims(:umbrella_sighting))
     end
     assert_redirected_to claims_path
+  end
+
+  test "staff can withdraw any claim" do
+    sign_in_as(users(:desk))
+
+    assert_difference "Claim.count", -1 do
+      delete claim_path(claims(:umbrella_sighting))
+    end
+    assert_redirected_to claims_path
+  end
+
+  test "item page hides the submit-claim link when the item is not open" do
+    sign_in_as(users(:desk))
+
+    get item_path(items(:umbrella))
+    assert_select "a", text: "Submit a claim", count: 1
+
+    get item_path(items(:id_card))
+    assert_select "a", text: "Submit a claim", count: 0
   end
 
   test "missing claims return 404" do

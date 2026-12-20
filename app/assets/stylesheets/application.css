@@ -30,6 +30,9 @@ html {
 }
 
 body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
   margin: 0;
   font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
   color: var(--ink);
@@ -48,6 +51,10 @@ turbo-frame {
 .container {
   width: min(1120px, calc(100% - 40px));
   margin-inline: auto;
+}
+
+main.container {
+  flex: 1;
 }
 
 .site-header {
@@ -129,10 +136,14 @@ turbo-frame {
 
 .eyebrow {
   margin: 0 0 12px;
-  color: #9fe3d8;
+  color: var(--brand-dark);
   font-size: 0.74rem;
   font-weight: 700;
   letter-spacing: 0.18em;
+}
+
+.hero .eyebrow {
+  color: #9fe3d8;
 }
 
 .hero h1 {

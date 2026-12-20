@@ -44,7 +44,8 @@
 <section class="claims-section">
   <div class="results__header">
     <h2>Claims on this item</h2>
-    <% if logged_in? && current_user.id != @item.user_id %>
+    <% if logged_in? && current_user.id != @item.user_id && @item.status == "open" &&
+          @item.claims.none? { |claim| claim.claimant_id == current_user.id } %>
       <%= link_to "Submit a claim", new_claim_path(item_id: @item.id), class: "button button--ghost button--small" %>
     <% end %>
   </div>

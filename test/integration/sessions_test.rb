@@ -38,6 +38,14 @@ class SessionsTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_item_path
   end
 
+  test "signed in user is redirected away from the login page" do
+    sign_in_as(users(:maya))
+
+    get login_path
+
+    assert_redirected_to root_path
+  end
+
   test "logout ends the session" do
     sign_in_as(users(:maya))
     assert_redirected_to root_path

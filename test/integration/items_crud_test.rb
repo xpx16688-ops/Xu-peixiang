@@ -153,6 +153,9 @@ class ItemsCrudTest < ActionDispatch::IntegrationTest
     get edit_item_path(999_999)
     assert_response :not_found
 
+    patch item_path(999_999), params: { item: { title: "Nope" } }
+    assert_response :not_found
+
     delete item_path(999_999)
     assert_response :not_found
   end

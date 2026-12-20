@@ -65,8 +65,10 @@ class ItemsIndexTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select 'turbo-frame#items_list[data-turbo-action="advance"]'
     assert_select 'form.search-form[data-controller="search-form"][data-turbo-frame="items_list"]'
+    assert_select 'turbo-frame#items_list form.search-form[data-turbo-frame="items_list"]'
     assert_select 'select[data-action="change->search-form#submit"]', count: 4
     assert_select 'a.button--ghost[data-turbo-frame="items_list"]', text: "Clear filters"
+    assert_select 'turbo-frame#items_list a[data-turbo-frame="_top"]', count: 1
   end
 
   test "filters by kind, status, and category" do
