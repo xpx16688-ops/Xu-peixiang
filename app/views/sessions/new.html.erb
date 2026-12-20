@@ -1,0 +1,25 @@
+<% content_for :title, "Log in - #{app_name}" %>
+
+<section class="auth-card panel">
+  <p class="eyebrow">WELCOME BACK</p>
+  <h1>Log in</h1>
+  <p class="page-heading__lede">Use your campus email and password to post items, submit claims, or review requests.</p>
+
+  <%= form_with url: login_path, method: :post, class: "form-stack" do |form| %>
+    <div class="field">
+      <%= form.label :email, "Email", for: "email", class: "field__label" %>
+      <%= form.email_field :email, id: "email", value: params[:email],
+                           autocomplete: "email", class: "field__input", required: true %>
+    </div>
+
+    <div class="field">
+      <%= form.label :password, "Password", for: "password", class: "field__label" %>
+      <%= form.password_field :password, id: "password",
+                              autocomplete: "current-password", class: "field__input", required: true %>
+    </div>
+
+    <%= form.submit "Log in", class: "button button--primary" %>
+  <% end %>
+
+  <p class="auth-card__hint">Demo accounts for local development are listed in the README.</p>
+</section>

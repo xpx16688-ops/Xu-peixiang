@@ -1,111 +1,110 @@
 <% content_for :title, "#{app_name} - Campus lost and found" %>
 
-<header class="site-header">
-  <div class="container site-header__inner">
-    <a class="brand" href="<%= root_path %>" aria-label="<%= app_name %> home">
-      <span class="brand__mark" aria-hidden="true">CF</span>
-      <span><%= app_name %></span>
-    </a>
-    <p class="site-header__note">Campus Lost &amp; Found</p>
+<section class="hero">
+  <div class="hero__copy">
+    <p class="eyebrow">CAMPUS LOST &amp; FOUND</p>
+    <h1>Help every lost item find its way home.</h1>
+    <p class="hero__lede">
+      Post lost or found items, search by keyword, category, or location,
+      and keep claims in one place.
+    </p>
   </div>
-</header>
-
-<main class="container">
-  <section class="hero">
-    <div class="hero__copy">
-      <p class="eyebrow">CAMPUS LOST &amp; FOUND</p>
-      <h1>Help every lost item find its way home.</h1>
-      <p class="hero__lede">
-        Post lost or found items, search by keyword, category, or location,
-        and keep claims in one place.
-      </p>
+  <div class="hero__stats" aria-label="Listing summary">
+    <div class="stat">
+      <span class="stat__number"><%= @open_items_count %></span>
+      <span class="stat__label">Open items</span>
     </div>
-    <div class="hero__stats" aria-label="Listing summary">
-      <div class="stat">
-        <span class="stat__number"><%= @open_items_count %></span>
-        <span class="stat__label">Open items</span>
-      </div>
-      <div class="stat">
-        <span class="stat__number"><%= @items_count %></span>
-        <span class="stat__label">Items listed</span>
-      </div>
+    <div class="stat">
+      <span class="stat__number"><%= @items_count %></span>
+      <span class="stat__label">Items listed</span>
     </div>
-  </section>
+  </div>
+</section>
 
-  <%= turbo_frame_tag "items_results", data: { turbo_action: "advance" } do %>
-    <section class="panel search-panel" aria-label="Search items">
-      <%= form_with url: items_path, method: :get, class: "search-form",
-                    data: { controller: "search-form", turbo_frame: "items_results" } do |form| %>
-        <div class="field field--grow">
-          <%= form.label :q, "Keyword", for: "q", class: "field__label" %>
-          <%= form.search_field :q, id: "q", value: params[:q],
-                                placeholder: "Search title, location, description...",
-                                class: "field__input" %>
-        </div>
+<section class="panel search-panel" aria-label="Search items">
+  <%= form_with url: items_path, method: :get, class: "search-form",
+                data: { controller: "search-form", turbo_frame: "items_list" } do |form| %>
+    <%= hidden_field_tag :per_page, params[:per_page] if params[:per_page].present? %>
 
-        <div class="field">
-          <%= form.label :kind, "Type", for: "kind", class: "field__label" %>
-          <%= form.select :kind,
-                          options_for_select([ [ "All types", "" ] ] + Item::KINDS.map { |kind| [ kind.capitalize, kind ] }, params[:kind]),
-                          {},
-                          id: "kind",
-                          class: "field__select",
-                          data: { action: "change->search-form#submit" } %>
-        </div>
+    <div class="field field--grow">
+      <%= form.label :q, "Keyword", for: "q", class: "field__label" %>
+      <%= form.search_field :q, id: "q", value: params[:q],
+                            placeholder: "Search title, location, description...",
+                            class: "field__input" %>
+    </div>
 
-        <div class="field">
-          <%= form.label :status, "Status", for: "status", class: "field__label" %>
-          <%= form.select :status,
-                          options_for_select([ [ "All statuses", "" ] ] + Item::STATUSES.map { |status| [ status.capitalize, status ] }, params[:status]),
-                          {},
-                          id: "status",
-                          class: "field__select",
-                          data: { action: "change->search-form#submit" } %>
-        </div>
+    <div class="field">
+      <%= form.label :kind, "Type", for: "kind", class: "field__label" %>
+      <%= form.select :kind,
+                      options_for_select([ [ "All types", "" ] ] + Item::KINDS.map { |kind| [ kind.capitalize, kind ] }, params[:kind]),
+                      {},
+                      id: "kind",
+                      class: "field__select",
+                      data: { action: "change->search-form#submit" } %>
+    </div>
 
-        <div class="field">
-          <%= form.label :category, "Category", for: "category", class: "field__label" %>
-          <%= form.select :category,
-                          options_for_select([ [ "All categories", "" ] ] + @categories.map { |category| [ category, category ] }, params[:category]),
-                          {},
-                          id: "category",
-                          class: "field__select",
-                          data: { action: "change->search-form#submit" } %>
-        </div>
+    <div class="field">
+      <%= form.label :status, "Status", for: "status", class: "field__label" %>
+      <%= form.select :status,
+                      options_for_select([ [ "All statuses", "" ] ] + Item::STATUSES.map { |status| [ status.capitalize, status ] }, params[:status]),
+                      {},
+                      id: "status",
+                      class: "field__select",
+                      data: { action: "change->search-form#submit" } %>
+    </div>
 
-        <div class="search-form__actions">
-          <%= form.submit "Search", class: "button button--primary" %>
-          <% if params[:q].present? || params[:kind].present? || params[:status].present? || params[:category].present? %>
-            <%= link_to "Clear filters", items_path, class: "button button--ghost",
-                        data: { turbo_frame: "items_results" } %>
-          <% end %>
-        </div>
+    <div class="field">
+      <%= form.label :category, "Category", for: "category", class: "field__label" %>
+      <%= form.select :category,
+                      options_for_select([ [ "All categories", "" ] ] + @categories.map { |category| [ category, category ] }, params[:category]),
+                      {},
+                      id: "category",
+                      class: "field__select",
+                      data: { action: "change->search-form#submit" } %>
+    </div>
+
+    <div class="field">
+      <%= form.label :sort, "Sort", for: "sort", class: "field__label" %>
+      <%= form.select :sort,
+                      options_for_select([ [ "Newest first", "newest" ], [ "Oldest first", "oldest" ] ], @sort),
+                      {},
+                      id: "sort",
+                      class: "field__select",
+                      data: { action: "change->search-form#submit" } %>
+    </div>
+
+    <div class="search-form__actions">
+      <%= form.submit "Search", class: "button button--primary" %>
+      <% if params[:q].present? || params[:kind].present? || params[:status].present? || params[:category].present? || params[:sort].present? %>
+        <%= link_to "Clear filters", items_path, class: "button button--ghost",
+                    data: { turbo_frame: "items_list" } %>
       <% end %>
-    </section>
-
-    <section class="results" aria-label="Items">
-      <div class="results__header">
-        <h2><%= pluralize(@items.size, "item") %></h2>
-        <p class="results__hint">Showing lost and found reports from across campus.</p>
-      </div>
-
-      <% if @items.any? %>
-        <div class="items-grid">
-          <%= render partial: "items/item", collection: @items, as: :item %>
-        </div>
-      <% else %>
-        <div class="empty-state">
-          <p class="empty-state__title">No matching items.</p>
-          <p>Try a different keyword or clear the filters.</p>
-        </div>
-      <% end %>
-    </section>
+    </div>
   <% end %>
-</main>
+</section>
 
-<footer class="site-footer">
-  <div class="container site-footer__inner">
-    <p><%= app_name %> - a small campus lost &amp; found board.</p>
-    <p>Built with Rails + Hotwire.</p>
-  </div>
-</footer>
+<%= turbo_frame_tag "items_list", data: { turbo_action: "advance" } do %>
+  <section class="results" aria-label="Items">
+    <div class="results__header">
+      <h2><%= pluralize(@items.size, "item") %></h2>
+      <p class="results__hint">Showing lost and found reports from across campus.</p>
+    </div>
+
+    <% if @items.any? %>
+      <div class="items-grid">
+        <%= render partial: "items/item", collection: @items, as: :item %>
+      </div>
+    <% else %>
+      <div class="empty-state">
+        <p class="empty-state__title">No matching items.</p>
+        <p>Try a different keyword or clear the filters.</p>
+      </div>
+    <% end %>
+
+    <% if @items.total_pages > 1 %>
+      <div class="pagination-wrap">
+        <%= paginate @items %>
+      </div>
+    <% end %>
+  </section>
+<% end %>

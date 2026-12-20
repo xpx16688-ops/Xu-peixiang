@@ -1,0 +1,54 @@
+<%= form_with model: item, class: "form-card panel" do |form| %>
+  <%= render "shared/errors", object: item %>
+
+  <div class="form-grid">
+    <div class="field field--full">
+      <%= form.label :title, "Title", class: "field__label" %>
+      <%= form.text_field :title, class: "field__input", required: true %>
+    </div>
+
+    <div class="field">
+      <%= form.label :kind, "Type", class: "field__label" %>
+      <%= form.select :kind,
+                      options_for_select([ [ "Lost", "lost" ], [ "Found", "found" ] ], item.kind),
+                      {},
+                      class: "field__select" %>
+    </div>
+
+    <div class="field">
+      <%= form.label :category, "Category", class: "field__label" %>
+      <%= form.text_field :category, class: "field__input", required: true %>
+    </div>
+
+    <div class="field">
+      <%= form.label :location, "Location", class: "field__label" %>
+      <%= form.text_field :location, class: "field__input", required: true %>
+    </div>
+
+    <div class="field">
+      <%= form.label :occurred_on, "Date", class: "field__label" %>
+      <%= form.date_field :occurred_on, class: "field__input", required: true %>
+    </div>
+
+    <% if item.persisted? %>
+      <div class="field">
+        <%= form.label :status, "Status", class: "field__label" %>
+        <%= form.select :status,
+                        options_for_select([ [ "Open", "open" ], [ "Claimed", "claimed" ], [ "Resolved", "resolved" ] ], item.status),
+                        {},
+                        class: "field__select" %>
+      </div>
+    <% end %>
+
+    <div class="field field--full">
+      <%= form.label :description, "Description", class: "field__label" %>
+      <%= form.text_area :description, rows: 4,
+                         class: "field__input field__textarea", required: true %>
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <%= form.submit(item.persisted? ? "Save changes" : "Create item", class: "button button--primary") %>
+    <%= link_to "Cancel", item.persisted? ? item_path(item) : items_path, class: "button button--ghost" %>
+  </div>
+<% end %>

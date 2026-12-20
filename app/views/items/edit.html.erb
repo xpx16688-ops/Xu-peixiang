@@ -1,0 +1,9 @@
+<% content_for :title, "Edit #{@item.title} - #{app_name}" %>
+
+<div class="page-heading">
+  <p class="eyebrow">EDIT REPORT</p>
+  <h1>Edit item</h1>
+  <p class="page-heading__lede">Update the details and status of your lost or found report.</p>
+</div>
+
+<%= render "form", item: @item %>

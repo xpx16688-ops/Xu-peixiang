@@ -11,7 +11,7 @@ class ItemsIndexTest < ActionDispatch::IntegrationTest
     get root_path
 
     assert_response :success
-    assert_select "turbo-frame#items_results"
+    assert_select "turbo-frame#items_list"
     assert_select ".item-card", count: 2
     assert_select ".item-card__title", text: "Black foldable umbrella"
     assert_select ".item-card__title", text: "Student ID card"
@@ -63,10 +63,10 @@ class ItemsIndexTest < ActionDispatch::IntegrationTest
     get items_path(q: "umbrella")
 
     assert_response :success
-    assert_select 'turbo-frame#items_results[data-turbo-action="advance"]'
-    assert_select 'form.search-form[data-controller="search-form"][data-turbo-frame="items_results"]'
-    assert_select 'select[data-action="change->search-form#submit"]', count: 3
-    assert_select 'a.button--ghost[data-turbo-frame="items_results"]', text: "Clear filters"
+    assert_select 'turbo-frame#items_list[data-turbo-action="advance"]'
+    assert_select 'form.search-form[data-controller="search-form"][data-turbo-frame="items_list"]'
+    assert_select 'select[data-action="change->search-form#submit"]', count: 4
+    assert_select 'a.button--ghost[data-turbo-frame="items_list"]', text: "Clear filters"
   end
 
   test "filters by kind, status, and category" do

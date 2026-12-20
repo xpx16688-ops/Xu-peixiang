@@ -1,0 +1,87 @@
+<% content_for :title, "#{@item.title} - #{app_name}" %>
+
+<article class="detail-card panel">
+  <div class="detail-card__header">
+    <div>
+      <p class="eyebrow">ITEM DETAIL</p>
+      <h1><%= @item.title %></h1>
+      <div class="detail-badges">
+        <span class="badge badge--<%= @item.kind %>"><%= @item.kind.capitalize %></span>
+        <span class="status status--<%= @item.status %>"><%= @item.status.capitalize %></span>
+      </div>
+    </div>
+    <div class="detail-actions">
+      <% if logged_in? && (current_user.id == @item.user_id || current_user.staff?) %>
+        <%= link_to "Edit", edit_item_path(@item), class: "button button--ghost" %>
+        <%= button_to "Delete", item_path(@item), method: :delete,
+                      class: "button button--danger",
+                      form: { data: { turbo_confirm: "Delete this item and its claims?" } } %>
+      <% end %>
+    </div>
+  </div>
+
+  <p class="item-card__meta">
+    <%= @item.category %> <span aria-hidden="true">·</span> <%= @item.location %>
+  </p>
+  <p class="detail-description"><%= @item.description %></p>
+
+  <dl class="detail-grid">
+    <div>
+      <dt>Reported</dt>
+      <dd><%= @item.occurred_on.strftime("%Y-%m-%d") %></dd>
+    </div>
+    <div>
+      <dt>Posted by</dt>
+      <dd><%= @item.user.name %></dd>
+    </div>
+    <div>
+      <dt>Claims</dt>
+      <dd><%= @item.claims.size %></dd>
+    </div>
+  </dl>
+</article>
+
+<section class="claims-section">
+  <div class="results__header">
+    <h2>Claims on this item</h2>
+    <% if logged_in? && current_user.id != @item.user_id %>
+      <%= link_to "Submit a claim", new_claim_path(item_id: @item.id), class: "button button--ghost button--small" %>
+    <% end %>
+  </div>
+
+  <% if logged_in? %>
+    <% if @item.claims.any? %>
+      <div class="claim-list">
+        <% @item.claims.each do |claim| %>
+          <article class="claim-row">
+            <div class="claim-row__body">
+              <p class="claim-row__meta">
+                <%= link_to claim.claimant.name, claim_path(claim) %>
+                <span aria-hidden="true">·</span>
+                <span class="status status--<%= claim.status %>"><%= claim.status.capitalize %></span>
+              </p>
+              <p class="claim-row__message"><%= claim.message %></p>
+            </div>
+            <div class="claim-row__actions">
+              <% if (current_user.id == @item.user_id || current_user.staff?) && claim.status == "pending" %>
+                <%= button_to "Approve", claim_path(claim), method: :patch,
+                              params: { claim: { status: "approved" } },
+                              class: "button button--small button--primary" %>
+                <%= button_to "Reject", claim_path(claim), method: :patch,
+                              params: { claim: { status: "rejected" } },
+                              class: "button button--small button--ghost" %>
+              <% end %>
+              <%= link_to "Open", claim_path(claim), class: "button button--small button--ghost" %>
+            </div>
+          </article>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="empty-state">No claims yet.</div>
+    <% end %>
+  <% else %>
+    <div class="empty-state">
+      <%= link_to "Log in", login_path %> to view and submit claims for this item.
+    </div>
+  <% end %>
+</section>

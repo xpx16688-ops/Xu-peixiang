@@ -1,0 +1,56 @@
+<% content_for :title, "Claim ##{@claim.id} - #{app_name}" %>
+
+<article class="detail-card panel">
+  <div class="detail-card__header">
+    <div>
+      <p class="eyebrow">CLAIM REQUEST</p>
+      <h1><%= @claim.item.title %></h1>
+      <div class="detail-badges">
+        <span class="status status--<%= @claim.status %>"><%= @claim.status.capitalize %></span>
+      </div>
+    </div>
+
+    <div class="detail-actions">
+      <% if current_user.id == @claim.claimant_id || current_user.id == @claim.item.user_id || current_user.staff? %>
+        <%= link_to "Edit", edit_claim_path(@claim), class: "button button--ghost" %>
+      <% end %>
+      <% if current_user.id == @claim.claimant_id || current_user.staff? %>
+        <%= button_to "Withdraw", claim_path(@claim), method: :delete,
+                      class: "button button--danger",
+                      form: { data: { turbo_confirm: "Withdraw this claim?" } } %>
+      <% end %>
+    </div>
+  </div>
+
+  <p class="detail-description"><%= @claim.message %></p>
+
+  <dl class="detail-grid">
+    <div>
+      <dt>Item</dt>
+      <dd><%= link_to @claim.item.title, item_path(@claim.item) %></dd>
+    </div>
+    <div>
+      <dt>Claimant</dt>
+      <dd><%= @claim.claimant.name %></dd>
+    </div>
+    <div>
+      <dt>Submitted</dt>
+      <dd><%= @claim.created_at.strftime("%Y-%m-%d %H:%M") %></dd>
+    </div>
+    <div>
+      <dt>Status</dt>
+      <dd><%= @claim.status.capitalize %></dd>
+    </div>
+  </dl>
+
+  <% if @claim.status == "pending" && (current_user.id == @claim.item.user_id || current_user.staff?) %>
+    <div class="approval-actions">
+      <%= button_to "Approve claim", claim_path(@claim), method: :patch,
+                    params: { claim: { status: "approved" } },
+                    class: "button button--primary" %>
+      <%= button_to "Reject claim", claim_path(@claim), method: :patch,
+                    params: { claim: { status: "rejected" } },
+                    class: "button button--ghost" %>
+    </div>
+  <% end %>
+</article>

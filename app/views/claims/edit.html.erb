@@ -1,0 +1,9 @@
+<% content_for :title, "Edit claim ##{@claim.id} - #{app_name}" %>
+
+<div class="page-heading">
+  <p class="eyebrow">EDIT CLAIM</p>
+  <h1>Edit claim</h1>
+  <p class="page-heading__lede">Update your claim message or review the claim status.</p>
+</div>
+
+<%= render "form", claim: @claim %>

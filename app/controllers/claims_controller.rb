@@ -9,6 +9,7 @@ class ClaimsController < ApplicationController
   before_action :authorize_claim_destroy!, only: %i[destroy]
 
   def index
+    @items = Item.order(:title)
     @status = params[:status] if Claim::STATUSES.include?(params[:status])
     @item_id = params[:item_id] if params[:item_id].to_s.match?(/\A\d+\z/)
     @sort = SORTS.key?(params[:sort]) ? params[:sort] : "newest"

@@ -1,0 +1,14 @@
+<article class="claim-card">
+  <div class="claim-card__top">
+    <span class="status status--<%= claim.status %>"><%= claim.status.capitalize %></span>
+    <span class="claim-card__date"><%= claim.created_at.strftime("%Y-%m-%d") %></span>
+  </div>
+  <h3 class="claim-card__title"><%= link_to claim.item.title, item_path(claim.item) %></h3>
+  <p class="claim-card__meta">
+    Claimed by <%= claim.claimant.name %> <span aria-hidden="true">·</span> <%= claim.item.category %>
+  </p>
+  <p class="claim-card__message"><%= truncate(claim.message, length: 140) %></p>
+  <div class="claim-card__actions">
+    <%= link_to "View claim", claim_path(claim), class: "button button--small button--ghost" %>
+  </div>
+</article>

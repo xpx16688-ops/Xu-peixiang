@@ -1,0 +1,9 @@
+<% content_for :title, "Submit a claim - #{app_name}" %>
+
+<div class="page-heading">
+  <p class="eyebrow">NEW CLAIM</p>
+  <h1>Submit a claim</h1>
+  <p class="page-heading__lede">Explain how you are connected to this item. The item owner or staff will review it.</p>
+</div>
+
+<%= render "form", claim: @claim %>

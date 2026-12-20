@@ -1,0 +1,19 @@
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a class="brand" href="<%= root_path %>" aria-label="<%= app_name %> home">
+      <span class="brand__mark" aria-hidden="true">CF</span>
+      <span><%= app_name %></span>
+    </a>
+
+    <nav class="site-nav" aria-label="Main navigation">
+      <%= link_to "Items", items_path, class: "site-nav__link" %>
+      <% if logged_in? %>
+        <%= link_to "Claims", claims_path, class: "site-nav__link" %>
+        <span class="site-nav__user"><%= current_user.name %></span>
+        <%= button_to "Log out", logout_path, method: :delete, class: "nav-button" %>
+      <% else %>
+        <%= link_to "Log in", login_path, class: "nav-button nav-button--primary" %>
+      <% end %>
+    </nav>
+  </div>
+</header>

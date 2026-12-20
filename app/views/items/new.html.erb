@@ -1,0 +1,9 @@
+<% content_for :title, "Post an item - #{app_name}" %>
+
+<div class="page-heading">
+  <p class="eyebrow">NEW REPORT</p>
+  <h1>Post a lost or found item</h1>
+  <p class="page-heading__lede">Give enough detail for the owner or finder to recognize the item.</p>
+</div>
+
+<%= render "form", item: @item %>

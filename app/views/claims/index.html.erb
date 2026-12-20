@@ -1,0 +1,77 @@
+<% content_for :title, "Claims - #{app_name}" %>
+
+<div class="page-heading">
+  <p class="eyebrow">CLAIM DESK</p>
+  <h1>Claim requests</h1>
+  <p class="page-heading__lede">Review claim requests for lost and found items across campus.</p>
+</div>
+
+<section class="panel search-panel" aria-label="Filter claims">
+  <%= form_with url: claims_path, method: :get, class: "search-form search-form--claims",
+                data: { controller: "search-form", turbo_frame: "claims_list" } do |form| %>
+    <%= hidden_field_tag :per_page, params[:per_page] if params[:per_page].present? %>
+
+    <div class="field">
+      <%= form.label :status, "Status", for: "status", class: "field__label" %>
+      <%= form.select :status,
+                      options_for_select([ [ "All statuses", "" ] ] + Claim::STATUSES.map { |status| [ status.capitalize, status ] }, params[:status]),
+                      {},
+                      id: "status",
+                      class: "field__select",
+                      data: { action: "change->search-form#submit" } %>
+    </div>
+
+    <div class="field">
+      <%= form.label :item_id, "Item", for: "item_id", class: "field__label" %>
+      <%= form.collection_select :item_id, @items, :id, :title,
+                                 { include_blank: "All items", selected: params[:item_id] },
+                                 id: "item_id",
+                                 class: "field__select",
+                                 data: { action: "change->search-form#submit" } %>
+    </div>
+
+    <div class="field">
+      <%= form.label :sort, "Sort", for: "sort", class: "field__label" %>
+      <%= form.select :sort,
+                      options_for_select([ [ "Newest first", "newest" ], [ "Oldest first", "oldest" ] ], @sort),
+                      {},
+                      id: "sort",
+                      class: "field__select",
+                      data: { action: "change->search-form#submit" } %>
+    </div>
+
+    <div class="search-form__actions">
+      <%= form.submit "Search", class: "button button--primary" %>
+      <% if params[:status].present? || params[:item_id].present? || params[:sort].present? %>
+        <%= link_to "Clear filters", claims_path, class: "button button--ghost",
+                    data: { turbo_frame: "claims_list" } %>
+      <% end %>
+    </div>
+  <% end %>
+</section>
+
+<%= turbo_frame_tag "claims_list", data: { turbo_action: "advance" } do %>
+  <section class="results" aria-label="Claims">
+    <div class="results__header">
+      <h2><%= pluralize(@claims.size, "claim") %></h2>
+      <p class="results__hint">Only signed-in users can view claim requests.</p>
+    </div>
+
+    <% if @claims.any? %>
+      <div class="claims-grid">
+        <%= render partial: "claims/claim", collection: @claims, as: :claim %>
+      </div>
+    <% else %>
+      <div class="empty-state">
+        <p class="empty-state__title">No matching claims.</p>
+        <p>Try a different status or item filter.</p>
+      </div>
+    <% end %>
+
+    <% if @claims.total_pages > 1 %>
+      <div class="pagination-wrap">
+        <%= paginate @claims %>
+      </div>
+    <% end %>
+  </section>
+<% end %>
