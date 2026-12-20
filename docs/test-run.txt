@@ -1,25 +1,25 @@
 CampusFound — full test run
-Recorded (UTC): 2026-12-20 15:17:00
-Code/tests commit: 2c97bbd
+Recorded (UTC): 2026-12-20 15:36:05
+Code/tests commit: af93ca0
 Command: ruby bin/rails test
 Exit status: 0
 
 ===== STDOUT =====
 
-up to date, audited 7 packages in 1s
+up to date, audited 7 packages in 838ms
 
 found 0 vulnerabilities
 
 > build
 > esbuild app/javascript/*.* --bundle --sourcemap --format=esm --outdir=app/assets/builds --public-path=/assets
 
-Run options: --seed 7615
+Run options: --seed 62962
 
 # Running:
 
 .......................................................................................
 
-Finished in 9.483322s, 9.1740 runs/s, 50.9315 assertions/s.
+Finished in 10.208020s, 8.5227 runs/s, 47.3157 assertions/s.
 87 runs, 483 assertions, 0 failures, 0 errors, 0 skips
 
 ===== STDERR =====
@@ -32,5 +32,5 @@ npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install
   app\assets\builds\application.js      284.1kb
   app\assets\builds\application.js.map  523.5kb
 
-Done in 19ms
+Done in 21ms
 

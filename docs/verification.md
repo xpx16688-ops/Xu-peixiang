@@ -69,9 +69,9 @@ The clone's working tree stayed clean after the run; only ignored runtime files
 | Check | Command | Result |
 |---|---|---|
 | Model/request tests | `ruby bin/rails test` | 87 runs, 483 assertions, 0 failures, 0 errors, 0 skips |
-| System tests | `ruby bin/rails test:system` | 15 runs, 99 assertions, 0 failures, 0 errors, 0 skips |
+| System tests | `ruby bin/rails test:system` | 15 runs, 100 assertions, 0 failures, 0 errors, 0 skips |
 | Ruby style | `ruby bin/rubocop` | 46 files inspected, no offenses |
-| Security/local CI | `ruby bin/ci` | passed all 8 steps, including Ruby tests, seed replant, and system tests (1m19.31s) |
+| Security/local CI | `ruby bin/ci` | passed all 8 steps, including Ruby tests, seed replant, and system tests (1m28.36s) |
 | System-test details | headless Chrome flows | filter/clear/sort, pagination, client + server validation, item create/edit/delete with confirmation, claim create/edit/withdraw, inline claim approval, submit-disabled state, loading state, network-error + Retry (frames, full-page forms, full-page links), 5xx recovery for forms and links, duplicate-claim inline error, focus after pagination/retry/approve, normal-flow console check |
 | Live browser audit | Chrome 158 headless against seeded dev server | 8 screenshots captured in `docs/screenshots/task7/`; no normal-flow SEVERE/WARNING console entries |
 | Responsive check | items index, item detail, item form, claims index, claim detail at 1440 / 768 / 390 widths | 15/15 combinations had `scrollWidth <= innerWidth`; no horizontal overflow; mobile viewport measured at 390×844 |

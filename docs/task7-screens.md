@@ -1,8 +1,8 @@
 # Task 7 — Implemented Screens
 
 The client is the Rails + Turbo application in this repository. Screenshots
-were captured from the seeded development app with headless Chrome
-(1440×1200 desktop unless noted). Image files are in
+were captured from the seeded development app with headless Chrome in a
+1440×1200 browser window (1416×1045 viewport unless noted). Image files are in
 [`docs/screenshots/task7/`](screenshots/task7/).
 
 | # | Screen | Route(s) | Task 7 evidence |
