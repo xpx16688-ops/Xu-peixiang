@@ -8,6 +8,9 @@
       Post lost or found items, search by keyword, category, or location,
       and keep claims in one place.
     </p>
+    <div class="hero__actions">
+      <%= link_to "Post an item", new_item_path, class: "button button--hero" %>
+    </div>
   </div>
   <div class="hero__stats" aria-label="Listing summary">
     <div class="stat">
@@ -22,6 +25,7 @@
 </section>
 
 <%= turbo_frame_tag "items_list", data: { turbo_action: "advance" } do %>
+<div class="frame-loading" role="status">Updating items…</div>
 <section class="panel search-panel" aria-label="Search items">
   <%= form_with url: items_path, method: :get, class: "search-form",
                 data: { controller: "search-form", turbo_frame: "items_list" } do |form| %>
@@ -75,9 +79,9 @@
     </div>
 
     <div class="search-form__actions">
-      <%= form.submit "Search", class: "button button--primary" %>
+      <%= form.submit "Search", class: "button button--primary", id: "items_search_submit" %>
       <% if params[:q].present? || params[:kind].present? || params[:status].present? || params[:category].present? || params[:sort].present? %>
-        <%= link_to "Clear filters", items_path, class: "button button--ghost",
+        <%= link_to "Clear filters", items_path, class: "button button--ghost", id: "clear_item_filters",
                     data: { turbo_frame: "items_list" } %>
       <% end %>
     </div>
@@ -86,7 +90,7 @@
 
   <section class="results" aria-label="Items">
     <div class="results__header">
-      <h2><%= pluralize(@items.total_count, "item") %></h2>
+      <h2 id="items_results_heading" tabindex="-1" data-frame-focus-fallback><%= pluralize(@items.total_count, "item") %></h2>
       <p class="results__hint">Showing lost and found reports from across campus.</p>
     </div>
 

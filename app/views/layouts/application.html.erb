@@ -23,10 +23,14 @@
     <%= javascript_include_tag "application", "data-turbo-track": "reload", type: "module" %>
   </head>
 
-  <body>
+  <body data-controller="app-feedback">
+    <a class="skip-link" href="#main-content">Skip to main content</a>
     <%= render "shared/header" %>
-    <main class="container">
-      <%= render "shared/flash" %>
+    <main id="main-content" class="container" tabindex="-1">
+      <div id="flash" class="flash-region" aria-live="polite" aria-atomic="true">
+        <%= render "shared/flash", notice: flash[:notice], alert: flash[:alert] %>
+      </div>
+      <%= render "shared/request_error" %>
       <%= yield %>
     </main>
     <%= render "shared/footer" %>

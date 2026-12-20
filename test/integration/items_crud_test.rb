@@ -81,6 +81,8 @@ class ItemsCrudTest < ActionDispatch::IntegrationTest
 
     assert_response :unprocessable_entity
     assert_select ".form-errors", text: /Title can't be blank/
+    assert_select "p#item_title_error.field__error", text: /Title can't be blank/
+    assert_select "input[name='item[title]'][aria-invalid='true'][aria-describedby='item_title_error']"
     assert_select "input[name='item[category]'][value='Kept category']"
   end
 
@@ -110,6 +112,8 @@ class ItemsCrudTest < ActionDispatch::IntegrationTest
 
     assert_response :unprocessable_entity
     assert_select ".form-errors", text: /Title can't be blank/
+    assert_select "p#item_title_error.field__error", text: /Title can't be blank/
+    assert_select "input[name='item[title]'][aria-invalid='true']"
     assert_select "textarea[name='item[description]']", text: "Keep this description"
     assert_equal "Black foldable umbrella", item.reload.title
   end

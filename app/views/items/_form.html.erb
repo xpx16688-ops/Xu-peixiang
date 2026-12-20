@@ -1,10 +1,13 @@
-<%= form_with model: item, class: "form-card panel" do |form| %>
+<%= form_with model: item, class: "form-card panel",
+              data: { controller: "form-validation", action: "submit->form-validation#validate" } do |form| %>
   <%= render "shared/errors", object: item %>
 
   <div class="form-grid">
     <div class="field field--full">
       <%= form.label :title, "Title", class: "field__label" %>
-      <%= form.text_field :title, class: "field__input", required: true %>
+      <%= form.text_field :title, class: "field__input", required: true, maxlength: 255,
+                          aria: field_aria(item, :title) %>
+      <%= field_error(item, :title) %>
     </div>
 
     <div class="field">
@@ -12,22 +15,30 @@
       <%= form.select :kind,
                       options_for_select([ [ "Lost", "lost" ], [ "Found", "found" ] ], item.kind),
                       {},
-                      class: "field__select" %>
+                      class: "field__select", required: true,
+                      aria: field_aria(item, :kind) %>
+      <%= field_error(item, :kind) %>
     </div>
 
     <div class="field">
       <%= form.label :category, "Category", class: "field__label" %>
-      <%= form.text_field :category, class: "field__input", required: true %>
+      <%= form.text_field :category, class: "field__input", required: true, maxlength: 255,
+                          aria: field_aria(item, :category) %>
+      <%= field_error(item, :category) %>
     </div>
 
     <div class="field">
       <%= form.label :location, "Location", class: "field__label" %>
-      <%= form.text_field :location, class: "field__input", required: true %>
+      <%= form.text_field :location, class: "field__input", required: true, maxlength: 255,
+                          aria: field_aria(item, :location) %>
+      <%= field_error(item, :location) %>
     </div>
 
     <div class="field">
       <%= form.label :occurred_on, "Date", class: "field__label" %>
-      <%= form.date_field :occurred_on, class: "field__input", required: true %>
+      <%= form.date_field :occurred_on, class: "field__input", required: true,
+                          aria: field_aria(item, :occurred_on) %>
+      <%= field_error(item, :occurred_on) %>
     </div>
 
     <% if item.persisted? %>
@@ -36,19 +47,25 @@
         <%= form.select :status,
                         options_for_select([ [ "Open", "open" ], [ "Claimed", "claimed" ], [ "Resolved", "resolved" ] ], item.status),
                         {},
-                        class: "field__select" %>
+                        class: "field__select", required: true,
+                        aria: field_aria(item, :status) %>
+        <%= field_error(item, :status) %>
       </div>
     <% end %>
 
     <div class="field field--full">
       <%= form.label :description, "Description", class: "field__label" %>
       <%= form.text_area :description, rows: 4,
-                         class: "field__input field__textarea", required: true %>
+                         class: "field__input field__textarea", required: true,
+                         aria: field_aria(item, :description) %>
+      <%= field_error(item, :description) %>
     </div>
   </div>
 
   <div class="form-actions">
-    <%= form.submit(item.persisted? ? "Save changes" : "Create item", class: "button button--primary") %>
+    <%= form.submit(item.persisted? ? "Save changes" : "Create item",
+                    class: "button button--primary",
+                    data: { turbo_submits_with: "Saving…" }) %>
     <%= link_to "Cancel", item.persisted? ? item_path(item) : items_path, class: "button button--ghost" %>
   </div>
 <% end %>

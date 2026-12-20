@@ -6,3 +6,9 @@ import { application } from "./application"
 
 import SearchFormController from "./search_form_controller"
 application.register("search-form", SearchFormController)
+
+import AppFeedbackController from "./app_feedback_controller"
+application.register("app-feedback", AppFeedbackController)
+
+import FormValidationController from "./form_validation_controller"
+application.register("form-validation", FormValidationController)

@@ -1,4 +1,5 @@
-<%= form_with model: claim, class: "form-card panel" do |form| %>
+<%= form_with model: claim, class: "form-card panel",
+              data: { controller: "form-validation", action: "submit->form-validation#validate" } do |form| %>
   <%= render "shared/errors", object: claim %>
 
   <div class="form-grid">
@@ -7,7 +8,9 @@
         <%= form.label :item_id, "Item", class: "field__label" %>
         <%= form.collection_select :item_id, @items, :id, :title,
                                    { include_blank: "Select an item" },
-                                   class: "field__select" %>
+                                   class: "field__select", required: true,
+                                   aria: field_aria(claim, :item_id) %>
+        <%= field_error(claim, :item_id) %>
       </div>
     <% end %>
 
@@ -16,7 +19,9 @@
         <%= form.label :message, "Message", class: "field__label" %>
         <%= form.text_area :message, rows: 4,
                            class: "field__input field__textarea",
-                           required: claim.new_record? %>
+                           required: claim.new_record?,
+                           aria: field_aria(claim, :message) %>
+        <%= field_error(claim, :message) %>
       </div>
     <% end %>
 
@@ -26,13 +31,17 @@
         <%= form.select :status,
                         options_for_select([ [ "Pending", "pending" ], [ "Approved", "approved" ], [ "Rejected", "rejected" ] ], claim.status),
                         {},
-                        class: "field__select" %>
+                        class: "field__select", required: true,
+                        aria: field_aria(claim, :status) %>
+        <%= field_error(claim, :status) %>
       </div>
     <% end %>
   </div>
 
   <div class="form-actions">
-    <%= form.submit(claim.persisted? ? "Save changes" : "Submit claim", class: "button button--primary") %>
+    <%= form.submit(claim.persisted? ? "Save changes" : "Submit claim",
+                    class: "button button--primary",
+                    data: { turbo_submits_with: "Saving…" }) %>
     <%= link_to "Cancel", claim.persisted? ? claim_path(claim) : claims_path, class: "button button--ghost" %>
   </div>
 <% end %>

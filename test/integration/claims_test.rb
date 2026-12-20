@@ -107,6 +107,8 @@ class ClaimsTest < ActionDispatch::IntegrationTest
 
     assert_response :unprocessable_entity
     assert_select ".form-errors", text: /Message can't be blank/
+    assert_select "p#claim_message_error.field__error", text: /Message can't be blank/
+    assert_select "textarea[name='claim[message]'][aria-invalid='true'][aria-describedby='claim_message_error']"
     assert_select "select[name='claim[item_id]'] option[selected][value='#{item.id}']"
     assert_select "textarea[name='claim[message]']"
   end
@@ -155,6 +157,35 @@ class ClaimsTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to claim_path(claim)
     assert_equal "rejected", claim.reload.status
+  end
+
+  test "item owner can approve a claim inline with a Turbo Stream response" do
+    sign_in_as(users(:maya))
+    claim = claims(:umbrella_sighting)
+
+    patch claim_path(claim),
+          params: { claim: { status: "approved" }, stream: "claim_row" },
+          headers: { "Accept" => "text/vnd.turbo-stream.html, text/html, application/xhtml+xml" }
+
+    assert_response :success
+    assert_equal "text/vnd.turbo-stream.html", response.media_type
+    assert_select "turbo-stream[action='replace'][target='claim_#{claim.id}']", count: 1
+    assert_select "turbo-stream[action='replace'][target='claim_#{claim.id}'] template .status--approved", text: "Approved"
+    assert_select "turbo-stream[action='update'][target='flash'] template .flash--notice",
+                  text: "Claim was successfully updated."
+    assert_equal "approved", claim.reload.status
+  end
+
+  test "stream update request without permission is still forbidden" do
+    sign_in_as(users(:sam))
+    claim = claims(:umbrella_sighting)
+
+    patch claim_path(claim),
+          params: { claim: { status: "approved" }, stream: "claim_row" },
+          headers: { "Accept" => "text/vnd.turbo-stream.html, text/html" }
+
+    assert_response :forbidden
+    assert_equal "pending", claim.reload.status
   end
 
   test "unrelated student gets 403 for claims they do not own or manage" do

@@ -7,6 +7,7 @@
 </div>
 
 <%= turbo_frame_tag "claims_list", data: { turbo_action: "advance" } do %>
+<div class="frame-loading" role="status">Updating claims…</div>
 <section class="panel search-panel" aria-label="Filter claims">
   <%= form_with url: claims_path, method: :get, class: "search-form search-form--claims",
                 data: { controller: "search-form", turbo_frame: "claims_list" } do |form| %>
@@ -42,9 +43,9 @@
     </div>
 
     <div class="search-form__actions">
-      <%= form.submit "Search", class: "button button--primary" %>
+      <%= form.submit "Search", class: "button button--primary", id: "claims_search_submit" %>
       <% if params[:status].present? || params[:item_id].present? || params[:sort].present? %>
-        <%= link_to "Clear filters", claims_path, class: "button button--ghost",
+        <%= link_to "Clear filters", claims_path, class: "button button--ghost", id: "clear_claim_filters",
                     data: { turbo_frame: "claims_list" } %>
       <% end %>
     </div>
@@ -53,7 +54,7 @@
 
   <section class="results" aria-label="Claims">
     <div class="results__header">
-      <h2><%= pluralize(@claims.total_count, "claim") %></h2>
+      <h2 id="claims_results_heading" tabindex="-1" data-frame-focus-fallback><%= pluralize(@claims.total_count, "claim") %></h2>
       <p class="results__hint">Only signed-in users can view claim requests.</p>
     </div>
 

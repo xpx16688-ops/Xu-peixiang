@@ -49,7 +49,19 @@ class ClaimsController < ApplicationController
       @claim.errors.add(:base, "No permitted changes were submitted.")
       render :edit, status: :unprocessable_entity
     elsif @claim.update(attributes)
-      redirect_to @claim, notice: "Claim was successfully updated."
+      if params[:stream] == "claim_row"
+        respond_to do |format|
+          format.turbo_stream do
+            render turbo_stream: [
+              turbo_stream.replace("claim_#{@claim.id}", partial: "claims/row", locals: { claim: @claim }),
+              turbo_stream.update("flash", partial: "shared/flash", locals: { notice: "Claim was successfully updated." })
+            ]
+          end
+          format.html { redirect_to @claim, notice: "Claim was successfully updated." }
+        end
+      else
+        redirect_to @claim, notice: "Claim was successfully updated."
+      end
     else
       render :edit, status: :unprocessable_entity
     end

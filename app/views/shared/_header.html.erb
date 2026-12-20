@@ -6,9 +6,11 @@
     </a>
 
     <nav class="site-nav" aria-label="Main navigation">
-      <%= link_to "Items", items_path, class: "site-nav__link" %>
+      <%= link_to "Items", items_path, class: "site-nav__link",
+                  aria: { current: controller_name == "items" ? "page" : nil } %>
       <% if logged_in? %>
-        <%= link_to "Claims", claims_path, class: "site-nav__link" %>
+        <%= link_to "Claims", claims_path, class: "site-nav__link",
+                    aria: { current: controller_name == "claims" ? "page" : nil } %>
         <span class="site-nav__user"><%= current_user.name %></span>
         <%= button_to "Log out", logout_path, method: :delete, class: "nav-button" %>
       <% else %>

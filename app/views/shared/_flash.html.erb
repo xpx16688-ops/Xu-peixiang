@@ -1,6 +1,8 @@
-<% if notice.present? %>
-  <div class="flash flash--notice" role="status"><%= notice %></div>
+<% notice_message = local_assigns[:notice] %>
+<% alert_message = local_assigns[:alert] %>
+<% if notice_message.present? %>
+  <div class="flash flash--notice" role="status"><%= notice_message %></div>
 <% end %>
-<% if alert.present? %>
-  <div class="flash flash--alert" role="alert"><%= alert %></div>
+<% if alert_message.present? %>
+  <div class="flash flash--alert" role="alert"><%= alert_message %></div>
 <% end %>

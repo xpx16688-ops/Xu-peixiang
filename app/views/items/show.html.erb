@@ -21,7 +21,7 @@
   </div>
 
   <p class="item-card__meta">
-    <%= @item.category %> <span aria-hidden="true">·</span> <%= @item.location %>
+    <%= @item.category %> <span aria-hidden="true">&middot;</span> <%= @item.location %>
   </p>
   <p class="detail-description"><%= @item.description %></p>
 
@@ -54,27 +54,7 @@
     <% if @item.claims.any? %>
       <div class="claim-list">
         <% @item.claims.each do |claim| %>
-          <article class="claim-row">
-            <div class="claim-row__body">
-              <p class="claim-row__meta">
-                <%= link_to claim.claimant.name, claim_path(claim) %>
-                <span aria-hidden="true">·</span>
-                <span class="status status--<%= claim.status %>"><%= claim.status.capitalize %></span>
-              </p>
-              <p class="claim-row__message"><%= claim.message %></p>
-            </div>
-            <div class="claim-row__actions">
-              <% if (current_user.id == @item.user_id || current_user.staff?) && claim.status == "pending" %>
-                <%= button_to "Approve", claim_path(claim), method: :patch,
-                              params: { claim: { status: "approved" } },
-                              class: "button button--small button--primary" %>
-                <%= button_to "Reject", claim_path(claim), method: :patch,
-                              params: { claim: { status: "rejected" } },
-                              class: "button button--small button--ghost" %>
-              <% end %>
-              <%= link_to "Open", claim_path(claim), class: "button button--small button--ghost" %>
-            </div>
-          </article>
+          <%= render partial: "claims/row", locals: { claim: claim } %>
         <% end %>
       </div>
     <% else %>
