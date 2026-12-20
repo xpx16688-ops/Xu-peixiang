@@ -195,6 +195,8 @@ class ClaimsTest < ActionDispatch::IntegrationTest
 
     get claim_path(999_999)
     assert_response :not_found
+    get edit_claim_path(999_999)
+    assert_response :not_found
     patch claim_path(999_999), params: { claim: { message: "Nope" } }
     assert_response :not_found
     delete claim_path(999_999)
@@ -225,6 +227,28 @@ class ClaimsTest < ActionDispatch::IntegrationTest
 
     assert_response :unprocessable_entity
     assert_select ".form-errors", text: /No permitted changes were submitted/
+    assert_equal "pending", claim.reload.status
+  end
+
+  test "claimant update with a blank message returns 422" do
+    sign_in_as(users(:liam))
+    claim = claims(:umbrella_sighting)
+
+    patch claim_path(claim), params: { claim: { message: "" } }
+
+    assert_response :unprocessable_entity
+    assert_select ".form-errors", text: /Message can't be blank/
+    assert_equal "I saw a similar umbrella at the library front desk.", claim.reload.message
+  end
+
+  test "owner update with an invalid status returns 422" do
+    sign_in_as(users(:maya))
+    claim = claims(:umbrella_sighting)
+
+    patch claim_path(claim), params: { claim: { status: "maybe" } }
+
+    assert_response :unprocessable_entity
+    assert_select ".form-errors", text: /Status is not included in the list/
     assert_equal "pending", claim.reload.status
   end
 end
