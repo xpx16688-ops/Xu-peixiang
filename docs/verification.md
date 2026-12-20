@@ -2,7 +2,9 @@
 
 Environment: Windows 11, Ruby 4.0.10 (Bundler 4.0.20), Rails 8.1.4.1,
 Node.js 26.15.0, npm 11.21.3, SQLite. Task 6 adds bcrypt 3.1.22 and
-Kaminari 1.3.3.
+Kaminari 1.3.3. Task 7 adds Capybara 3.40, Selenium 4.55, and Chrome 158
+(headless) for the system suite. Task 6 counts below are historical; current
+Task 7 counts are in the next section.
 
 ## Task 6 local verification (completed)
 
@@ -61,3 +63,54 @@ Subsequent changes after `58b0c84` are documentation/verification updates only.
 
 The clone's working tree stayed clean after the run; only ignored runtime files
 (database, logs, built assets) were created.
+
+## Task 7 local verification (completed)
+
+| Check | Command | Result |
+|---|---|---|
+| Model/request tests | `ruby bin/rails test` | 87 runs, 483 assertions, 0 failures, 0 errors, 0 skips |
+| System tests | `ruby bin/rails test:system` | 15 runs, 99 assertions, 0 failures, 0 errors, 0 skips |
+| Ruby style | `ruby bin/rubocop` | 46 files inspected, no offenses |
+| Security/local CI | `ruby bin/ci` | passed all 8 steps, including Ruby tests, seed replant, and system tests (1m19.31s) |
+| System-test details | headless Chrome flows | filter/clear/sort, pagination, client + server validation, item create/edit/delete with confirmation, claim create/edit/withdraw, inline claim approval, submit-disabled state, loading state, network-error + Retry (frames, full-page forms, full-page links), 5xx recovery for forms and links, duplicate-claim inline error, focus after pagination/retry/approve, normal-flow console check |
+| Live browser audit | Chrome 158 headless against seeded dev server | 8 screenshots captured in `docs/screenshots/task7/`; no normal-flow SEVERE/WARNING console entries |
+| Responsive check | items index, item detail, item form, claims index, claim detail at 1440 / 768 / 390 widths | 15/15 combinations had `scrollWidth <= innerWidth`; no horizontal overflow; mobile viewport measured at 390×844 |
+| Manual walkthrough | [`task7-walkthrough.md`](task7-walkthrough.md) | all user-story rows recorded |
+| Test outputs | [`test-run.txt`](test-run.txt), [`task7-system-test-run.txt`](task7-system-test-run.txt) | captured |
+
+Task 7 interaction notes:
+
+- `test/application_system_test_case.rb` registers a Chrome 158 headless driver
+  with browser logging enabled. Capybara 3.40's storage reset calls
+  `Storage.clearDataForOrigin` with origin `*`, which Chrome 158 rejects; the
+  test helper prepends a small reset workaround that clears cookies through the
+  normal Selenium storage path and navigates to `about:blank`.
+- The console check is deliberately limited to normal flows. Chrome's browser
+  log reports the expected `422` network response and the deliberately
+  simulated network rejection as console entries; those error flows have
+  dedicated system tests asserting the inline errors, error panel, and Retry
+  recovery.
+- Forms use server-side inline errors plus a Stimulus client validation
+  layer; submit buttons are disabled during Turbo requests and restored on
+  completion. `app_feedback_controller.js` handles Retry/focus/error UI using
+  Turbo events only; it does not issue ad-hoc fetch requests. The only fetch
+  override is in system tests to simulate a network failure.
+- `config/ci.rb` runs the system test step after Rails tests and seed replant.
+- `app_feedback_controller.js` intercepts `turbo:before-fetch-response` for
+  HTTP 5xx responses so a full-page form/link or frame keeps its current DOM
+  and shows the Retry panel. Forms, frame links and anchors all have retry
+  paths; frame retries restore focus to the results heading. Claim-row Turbo
+  Stream replacements focus the new status text.
+- The claim Item select aggregates server errors recorded on `:item`,
+  `:item_id`, and `:claimant_id`, so missing-item, duplicate-claim and
+  self-claim failures render next to the control.
+- The system tests use browser JavaScript for the claim-message value and one
+  click helper where Capybara's synthetic key/pointer input was flaky on
+  Chrome 158 headless after Turbo page transitions; the real form submission,
+  Turbo Stream handling, redirects, database writes and console logs are still
+  exercised through the browser. Live manual checks also typed and clicked in
+  the same flows normally.
+
+## Task 7 clean-clone verification
+
+Pending: performed from a fresh clone of the final Task 7 commit.

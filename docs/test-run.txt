@@ -1,6 +1,6 @@
-CampusFound — Task 6 full test run
-Recorded (UTC): 2026-12-20 13:54:08
-Code/tests commit: 58b0c84
+CampusFound — full test run
+Recorded (UTC): 2026-12-20 15:17:00
+Code/tests commit: 2c97bbd
 Command: ruby bin/rails test
 Exit status: 0
 
@@ -13,14 +13,14 @@ found 0 vulnerabilities
 > build
 > esbuild app/javascript/*.* --bundle --sourcemap --format=esm --outdir=app/assets/builds --public-path=/assets
 
-Run options: --seed 29188
+Run options: --seed 7615
 
 # Running:
 
-...................................................................................
+.......................................................................................
 
-Finished in 9.392310s, 8.8370 runs/s, 46.9533 assertions/s.
-83 runs, 441 assertions, 0 failures, 0 errors, 0 skips
+Finished in 9.483322s, 9.1740 runs/s, 50.9315 assertions/s.
+87 runs, 483 assertions, 0 failures, 0 errors, 0 skips
 
 ===== STDERR =====
 
@@ -29,8 +29,8 @@ npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
 npm warn install-scripts
 npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
 
-  app\assets\builds\application.js      272.7kb
-  app\assets\builds\application.js.map  504.5kb
+  app\assets\builds\application.js      284.1kb
+  app\assets\builds\application.js.map  523.5kb
 
-Done in 40ms
+Done in 19ms
 

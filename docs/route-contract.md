@@ -138,8 +138,11 @@ authenticated actions return `403` with `shared/forbidden.html.erb`.
 - `app_feedback_controller.js` listens only to Turbo events. It disables
   submit buttons while a submission is in flight (Turbo restores button text
   from `data-turbo-submits-with`), restores focus to the edited control after
-  a frame render, and shows the shared `shared/_request_error` panel with a
-  Retry button on fetch errors, frame-missing responses, and 5xx responses.
+  a frame render (or the results heading for pagination/retry), and shows the
+  shared `shared/_request_error` panel with a Retry button on fetch errors,
+  frame-missing responses, and 5xx responses. For 5xx responses the current
+  page/form is preserved instead of being replaced by Turbo's error page, and
+  Retry works for forms, frames and link navigations.
 - Loading state is provided by Turbo's `aria-busy` / `busy` attributes on the
   list frame, styled by `.frame-loading` inside `items_list` and
   `claims_list`. Empty lists render `.empty-state`.

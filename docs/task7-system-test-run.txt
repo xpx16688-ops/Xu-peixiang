@@ -1,0 +1,40 @@
+CampusFound — Task 7 system test run
+Recorded (UTC): 2026-12-20 15:17:36
+Code/tests commit: 2c97bbd
+Command: ruby bin/rails test:system
+Exit status: 0
+
+===== STDOUT =====
+
+up to date, audited 7 packages in 839ms
+
+found 0 vulnerabilities
+
+> build
+> esbuild app/javascript/*.* --bundle --sourcemap --format=esm --outdir=app/assets/builds --public-path=/assets
+
+Run options: --seed 52720
+
+# Running:
+
+Capybara starting Puma...
+* Version 8.2.0, codename: Windows 96
+* Min threads: 0, max threads: 4
+* Listening on http://127.0.0.1:65470
+...............
+
+Finished in 28.872355s, 0.5195 runs/s, 3.4289 assertions/s.
+15 runs, 99 assertions, 0 failures, 0 errors, 0 skips
+
+===== STDERR =====
+
+npm warn install-scripts 1 package has install scripts not yet covered by allowScripts:
+npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+
+  app\assets\builds\application.js      284.1kb
+  app\assets\builds\application.js.map  523.5kb
+
+Done in 20ms
+
