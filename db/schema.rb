@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_18_220100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_133200) do
   create_table "claims", force: :cascade do |t|
     t.integer "item_id", null: false
     t.integer "claimant_id", null: false
@@ -19,8 +19,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_220100) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["claimant_id"], name: "index_claims_on_claimant_id"
+    t.index ["created_at", "id"], name: "index_claims_on_created_at_and_id"
     t.index ["item_id", "claimant_id"], name: "index_claims_on_item_id_and_claimant_id", unique: true
     t.index ["item_id"], name: "index_claims_on_item_id"
+    t.index ["status"], name: "index_claims_on_status"
     t.check_constraint "status IN ('pending', 'approved', 'rejected')", name: "claims_status_check"
   end
 
@@ -36,7 +38,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_220100) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["category"], name: "index_items_on_category"
+    t.index ["created_at", "id"], name: "index_items_on_created_at_and_id"
     t.index ["kind", "status"], name: "index_items_on_kind_and_status"
+    t.index ["status"], name: "index_items_on_status"
     t.index ["user_id"], name: "index_items_on_user_id"
     t.check_constraint "kind IN ('lost', 'found')", name: "items_kind_check"
     t.check_constraint "status IN ('open', 'claimed', 'resolved')", name: "items_status_check"
@@ -48,11 +52,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_220100) do
     t.string "role", default: "student", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "password_digest", null: false
     t.index "lower(trim(email))", name: "index_users_on_normalized_email", unique: true
     t.check_constraint "role IN ('student', 'staff')", name: "users_role_check"
   end
 
-  add_foreign_key "claims", "items"
-  add_foreign_key "claims", "users", column: "claimant_id"
-  add_foreign_key "items", "users"
+  add_foreign_key "claims", "items", on_delete: :cascade
+  add_foreign_key "claims", "users", column: "claimant_id", on_delete: :cascade
+  add_foreign_key "items", "users", on_delete: :cascade
 end

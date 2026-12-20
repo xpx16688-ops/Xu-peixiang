@@ -10,4 +10,5 @@ class Item < ApplicationRecord
   validates :status, inclusion: { in: STATUSES }
 
   scope :newest_first, -> { order(created_at: :desc, id: :desc) }
+  scope :oldest_first, -> { order(created_at: :asc, id: :asc) }
 end

@@ -2,13 +2,16 @@ maya:
   name: Maya Chen
   email: maya@example.edu
   role: student
+  password_digest: $2a$12$kbFLHe1oqof6lPtm72oeHupHNXhsxzCiKwLL/6hB3xSv7MBd/PZJO
 
 liam:
   name: Liam Patel
   email: liam@example.edu
   role: student
+  password_digest: $2a$12$kbFLHe1oqof6lPtm72oeHupHNXhsxzCiKwLL/6hB3xSv7MBd/PZJO
 
 desk:
   name: Campus Lost & Found Desk
   email: lost-found@example.edu
   role: staff
+  password_digest: $2a$12$kbFLHe1oqof6lPtm72oeHupHNXhsxzCiKwLL/6hB3xSv7MBd/PZJO

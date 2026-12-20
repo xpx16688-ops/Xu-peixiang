@@ -10,6 +10,9 @@ class Claim < ApplicationRecord
 
   validate :claimant_is_not_item_owner
 
+  scope :newest_first, -> { order(created_at: :desc, id: :desc) }
+  scope :oldest_first, -> { order(created_at: :asc, id: :asc) }
+
   private
 
   def claimant_is_not_item_owner

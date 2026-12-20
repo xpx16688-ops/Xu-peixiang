@@ -3,6 +3,8 @@ require "uri"
 class User < ApplicationRecord
   ROLES = %w[student staff].freeze
 
+  has_secure_password
+
   has_many :items, dependent: :destroy
   has_many :claims, foreign_key: :claimant_id, inverse_of: :claimant, dependent: :destroy
 
@@ -13,6 +15,11 @@ class User < ApplicationRecord
                     uniqueness: { case_sensitive: false },
                     format: { with: URI::MailTo::EMAIL_REGEXP }
   validates :role, inclusion: { in: ROLES }
+  validates :password, length: { minimum: 8 }, allow_nil: true
+
+  def staff?
+    role == "staff"
+  end
 
   private
 

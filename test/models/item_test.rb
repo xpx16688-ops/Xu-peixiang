@@ -78,4 +78,12 @@ class ItemTest < ActiveSupport::TestCase
       items(:umbrella).destroy!
     end
   end
+
+  test "database cascade removes claims when an item is deleted" do
+    claim_id = claims(:umbrella_sighting).id
+
+    Item.where(id: items(:umbrella).id).delete_all
+
+    assert_nil Claim.find_by(id: claim_id)
+  end
 end

@@ -6,9 +6,9 @@
 
 ActiveRecord::Base.transaction do
   user_attributes = {
-    maya: { name: "Maya Chen", email: "maya@example.edu", role: "student" },
-    liam: { name: "Liam Patel", email: "liam@example.edu", role: "student" },
-    desk: { name: "Campus Lost & Found Desk", email: "lost-found@example.edu", role: "staff" }
+    maya: { name: "Maya Chen", email: "maya@example.edu", role: "student", password: "password123", password_confirmation: "password123" },
+    liam: { name: "Liam Patel", email: "liam@example.edu", role: "student", password: "password123", password_confirmation: "password123" },
+    desk: { name: "Campus Lost & Found Desk", email: "lost-found@example.edu", role: "staff", password: "password123", password_confirmation: "password123" }
   }
 
   users = user_attributes.to_h do |key, attributes|
