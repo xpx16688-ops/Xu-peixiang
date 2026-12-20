@@ -171,6 +171,7 @@ class CampusFoundFlowTest < ApplicationSystemTestCase
     select "Found", from: "kind"
 
     assert_selector ".request-error:not([hidden])", text: /could not reach the server/i
+    assert_no_selector "#items_search_submit[disabled]"
     click_button "Retry"
 
     assert_selector ".item-card", count: 1

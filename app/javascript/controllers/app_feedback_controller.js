@@ -61,9 +61,9 @@ export default class extends Controller {
     const form = event.target
     if (!(form instanceof HTMLFormElement)) return
 
-    form.querySelectorAll("button[data-feedback-disabled]").forEach((button) => {
-      button.disabled = false
-      delete button.dataset.feedbackDisabled
+    form.querySelectorAll("[data-feedback-disabled]").forEach((control) => {
+      control.disabled = false
+      delete control.dataset.feedbackDisabled
     })
 
     const detail = event.detail || {}
