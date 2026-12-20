@@ -2,29 +2,39 @@
 
 **CampusFound** is a small campus lost-and-found board. Students and staff can
 see lost and found reports, search them by keyword, category, type, and status,
-and follow claims for an item. This repository is the Task 5 project setup for
-the final project: the topic, data model, a working Rails + Turbo application,
-and the delivery tooling are in place.
+post items, submit claims, and review claim requests. The repository contains
+the Task 5 project setup and the Task 6 database structure and route contract
+for the final project.
 
 For the short project brief, see [`PROJECT_BRIEF.md`](PROJECT_BRIEF.md)
 ([one-page PDF](docs/CampusFound_Project_Brief.pdf)).
+
+Task 6 references: [route contract](docs/route-contract.md),
+[data model](docs/data-model.md), [ER diagram](docs/er-diagram.png), and
+[full test run](docs/test-run.txt).
 
 ![CampusFound home page](docs/screenshots/home.png)
 
 ## What is in this repository
 
 - A single **Rails 8.1** application using **Rails + Turbo (Hotwire)**.
-- **SQLite** database with `User`, `Item`, and `Claim` models, database-level
-  constraints, validations, fixtures, model tests, and repeatable seed data.
-- A home page that lists seeded items and uses a **Turbo Frame** for
-  keyword/filter search, with a small **Stimulus** controller to auto-submit
-  select filters.
+- **SQLite** database with `User`, `Item`, and `Claim` models, explicit
+  `ON DELETE CASCADE` foreign keys, check constraints, unique indexes,
+  validations, fixtures, model tests, and repeatable seed data.
+- **Full CRUD for items and claims** with standard RESTful HTML routes,
+  session login/logout, owner-or-staff authorization, pagination, filters, and
+  sorting. The item and claim lists use the `items_list` / `claims_list`
+  **Turbo Frames**, with a small **Stimulus** controller to auto-submit
+  filter selects.
+- Request tests covering every route, including success, validation failure,
+  not-found, and unauthorized access cases.
 - `GET /up` health endpoint, `.env.example`, locked dependencies, RuboCop,
   Brakeman, bundler-audit, npm audit, and `bin/ci`.
 
-Task 5 covers topic selection and project setup. Full CRUD screens, sign-in,
-and the claim approval workflow are planned for the later course tasks; the
-data model is already shaped for that workflow.
+Task 5 covered topic selection and project setup. Task 6 adds authentication,
+the full server-side CRUD contract, request tests, and the database/route
+documentation. Later course tasks can build further workflow automation on
+the same structure.
 
 ## Prerequisites
 
@@ -57,7 +67,8 @@ On macOS/Linux/Git Bash, the copy step is `cp .env.example .env`.
 
 `db:setup` creates the SQLite database, loads the schema, and runs the seeds.
 The seeds are idempotent: 3 users, 4 items, and 4 claims are created and can be
-re-seeded with `ruby bin/rails db:seed` without duplicates.
+re-seeded with `ruby bin/rails db:seed` without duplicates. Seeds also set the
+demo passwords for the three seeded accounts.
 
 Alternatively, `ruby bin/setup --skip-server` runs `bundle check`/`install`,
 `npm ci`, and `db:prepare` in one step.
@@ -84,9 +95,17 @@ ruby bin/rails server
 Then open <http://localhost:3000>. Useful endpoints:
 
 - `GET /` — home page with the seeded items and search/filter panel
-- `GET /items?q=umbrella&kind=lost&status=open&category=Accessories` —
-  Turbo Frame search/filter results
+- `GET /login` — demo login page (accounts below)
+- `GET /items` / `GET /claims` — item and claim lists (claims require login)
 - `GET /up` — health check (returns HTTP 200)
+
+Demo accounts (local development only, seeded by `db:seed`):
+
+| Role | Email | Password |
+|---|---|---|
+| Student | `maya@example.edu` | `password123` |
+| Student | `liam@example.edu` | `password123` |
+| Staff | `lost-found@example.edu` | `password123` |
 
 The development server uses port 3000 by default. The two run methods read
 `PORT` differently:
@@ -113,6 +132,62 @@ PORT=4000 ruby bin/rails server
 
 `GET /up` should return 200 and `/` should show the four seeded items.
 
+## Route reference (Task 6)
+
+Track B: server-rendered HTML with Turbo Frames. All parameter names are
+`snake_case`. Full details, the authorization matrix, and field-level rules
+are in [`docs/route-contract.md`](docs/route-contract.md).
+
+### Authentication
+
+| Route | Example request | Expected response |
+|---|---|---|
+| `GET /login` | `GET /login` | `200` login form; signed-in users are redirected `302` to `/` |
+| `POST /login` | `POST /login` with `email=maya@example.edu&password=password123` | `302` to `/` (or the stored return path); invalid credentials `422` with alert |
+| `DELETE /logout` | `DELETE /logout` | `302` to `/`; session reset |
+
+### Items
+
+| Route | Example request | Expected response |
+|---|---|---|
+| `GET /` | `GET /` | `200`; items index |
+| `GET /items` | `GET /items?q=umbrella&kind=lost&status=open&category=Accessories&sort=oldest&page=1&per_page=10` | `200`; `items_list` frame; filtered, sorted, paginated list |
+| `GET /items/:id` | `GET /items/1` | `200` item page; `404` if missing |
+| `GET /items/new` | `GET /items/new` | `200` form; guest `302` to `/login` |
+| `POST /items` | `POST /items` with `item[title]=Lost headphones&item[description]=Black case&item[kind]=lost&item[category]=Electronics&item[location]=Main Library&item[occurred_on]=2026-12-20` | `302` to `/items/:id`; invalid `422` form with errors and retained input; guest `302` to `/login` |
+| `GET /items/:id/edit` | `GET /items/1/edit` | `200` form; `302` login, `404` missing, `403` non-owner student |
+| `PATCH /items/:id` | `PATCH /items/1` with `item[title]=Updated&item[status]=resolved` | `302` to `/items/1`; `422` invalid; `302` login, `404`, `403` |
+| `DELETE /items/:id` | `DELETE /items/1` | `302` to `/items`; `302` login, `404`, `403` |
+
+### Claims
+
+| Route | Example request | Expected response |
+|---|---|---|
+| `GET /claims` | `GET /claims?status=pending&item_id=1&sort=newest&page=1&per_page=10` | `200`; `claims_list` frame; guest `302` to `/login` |
+| `GET /claims/:id` | `GET /claims/1` | `200` claim page; `404`; guest `302` to `/login` |
+| `GET /claims/new` | `GET /claims/new?item_id=1` | `200` form; guest `302` to `/login` |
+| `POST /claims` | `POST /claims` with `claim[item_id]=1&claim[message]=I saw it at the library` | `302` to `/claims/:id`; `422` form with errors; guest `302` to `/login` |
+| `GET /claims/:id/edit` | `GET /claims/1/edit` | `200` form for claimant, item owner, or staff; `403` others; `404`; guest `302` login |
+| `PATCH /claims/:id` | `PATCH /claims/1` with `claim[message]=Updated message` (claimant) or `claim[status]=approved` (owner/staff) | `302` to `/claims/:id`; `422` on validation or no permitted fields; `403`; `404`; guest `302` login |
+| `DELETE /claims/:id` | `DELETE /claims/1` | `302` to `/claims` for claimant/staff; `403` item owner/others; `404`; guest `302` login |
+
+Additional rules:
+
+- List parameters: `page` (default `1`), `per_page` (default `10`, max `50`),
+  `sort` (`newest` default, `oldest`). Items also accept `q`, `kind`,
+  `status`, `category`; claims accept `status` and `item_id`.
+- `items_list` and `claims_list` are the only list Turbo Frames. Filter/sort
+  forms target those frames; pagination links remain inside the frame. The
+  contract uses `302` redirects on successful mutations and does not define
+  `turbo_stream` templates.
+- Validation failures re-render the form with `422`, visible field errors
+  (`.form-errors`), and the entered values retained. `404` covers missing
+  records; `403` covers authenticated users without permission.
+- `user_id` and `claimant_id` are assigned from the signed-in session and
+  cannot be set through request parameters. Item `status` is forced to
+  `open` on create. A claimant can only edit their message; the item owner or
+  staff can update claim status; the item owner cannot claim their own item.
+
 ## Test and checks
 
 ```powershell
@@ -123,10 +198,10 @@ ruby bin/brakeman --quiet --no-pager --exit-on-warn --exit-on-error
 ruby bin/ci
 ```
 
-`ruby bin/rails test` runs the model and integration tests, and through
+`ruby bin/rails test` runs the model and request tests, and through
 jsbundling-rails also runs the JavaScript install/build step. If a test
 database was left in a stale state, run `ruby bin/rails db:test:prepare` once
-first.
+first. The latest full output is saved in [`docs/test-run.txt`](docs/test-run.txt).
 
 `ruby bin/ci` runs the complete local CI: setup, Ruby style, gem and npm
 vulnerability audits, Brakeman, Rails tests, and seed replanting in the test
@@ -155,30 +230,36 @@ processes, so set `PORT` in the shell when using `bin/dev`. The values in
 ## Database schema
 
 - **users**: `id`, `name`, `email` (normalized, unique index on
-  `lower(trim(email))`), `role` (`student` or `staff`), timestamps.
-- **items**: `id`, `user_id` (FK), `title`, `description`, `kind`
-  (`lost` or `found`), `category`, `location`, `occurred_on`, `status`
-  (`open`, `claimed`, or `resolved`), timestamps.
-- **claims**: `id`, `item_id` (FK), `claimant_id` (FK to users), `message`,
-  `status` (`pending`, `approved`, or `rejected`), timestamps. A claimant can
-  have at most one claim per item and cannot claim their own item.
+  `lower(trim(email))`), `role` (`student` or `staff`), `password_digest`,
+  timestamps.
+- **items**: `id`, `user_id` (FK → `users.id`, `ON DELETE CASCADE`), `title`,
+  `description`, `kind` (`lost` or `found`), `category`, `location`,
+  `occurred_on`, `status` (`open`, `claimed`, or `resolved`), timestamps.
+- **claims**: `id`, `item_id` (FK → `items.id`, `ON DELETE CASCADE`),
+  `claimant_id` (FK → `users.id`, `ON DELETE CASCADE`), `message`, `status`
+  (`pending`, `approved`, or `rejected`), timestamps. A claimant can have at
+  most one claim per item and cannot claim their own item.
 
 Relationships: `User 1—N Item`, `Item 1—N Claim`, `User 1—N Claim`.
-Schema and constraints are in [`db/schema.rb`](db/schema.rb); seed data is in
-[`db/seeds.rb`](db/seeds.rb).
+Schema and constraints are in [`db/schema.rb`](db/schema.rb); the full
+column/index/constraint reference is [`docs/data-model.md`](docs/data-model.md)
+and the diagram is [`docs/er-diagram.png`](docs/er-diagram.png). Seed data is
+in [`db/seeds.rb`](db/seeds.rb).
 
 ## Repository layout
 
 ```
-app/controllers/items_controller.rb     # home + search/filter
+app/controllers/                        # items, claims, sessions, auth helpers
 app/models/{user,item,claim}.rb         # models, associations, validations
-app/views/items/                        # index, item partial
+app/views/items/, app/views/claims/     # CRUD pages, list frames, forms
+app/views/sessions/, app/views/shared/  # login page, header, flash, errors
 app/javascript/controllers/             # Stimulus search form controller
 app/assets/stylesheets/application.css  # site styles
-db/migrate/                              # users, items, claims, hardening
+db/migrate/                              # schema, cascade FKs, indexes, passwords
 db/schema.rb, db/seeds.rb               # schema and idempotent seeds
 test/models/, test/integration/         # Minitest coverage
-docs/                                    # UI screenshot and extra notes
+docs/                                    # ERD, data model, route contract, tests
+scripts/build_er_diagram.py             # ERD source/PNG generator
 PROJECT_BRIEF.md                        # one-page Task 5 brief
 ```
 
@@ -194,6 +275,23 @@ PROJECT_BRIEF.md                        # one-page Task 5 brief
 - [x] README covers prerequisites, setup, run, and test commands.
 - [x] Dependencies locked in `Gemfile.lock` and `package-lock.json`.
 - [x] Clean-clone verification recorded below (see [Verification](#verification)).
+
+## Task 6 checklist
+
+- [x] Migrations committed and `db/schema.rb` current; tables have primary
+  keys, timestamps, explicit types, and `NOT NULL` where applicable.
+- [x] Explicit `ON DELETE CASCADE` on all foreign keys; uniqueness enforced by
+  unique indexes; foreign-key and filter/sort columns indexed.
+- [x] ER diagram and per-table data model documentation in `docs/`.
+- [x] Full CRUD routes for `items` and `claims`; authentication and
+  ownership/staff authorization.
+- [x] `items_list` / `claims_list` Turbo Frames; pagination, filters, and sort
+  parameters; strong parameters; no N+1 queries in index actions.
+- [x] Request tests cover success, validation failure (`422`), missing records
+  (`404`), and unauthorized access (`302`/`403`).
+- [x] README documents every route with an example request and expected
+  response; route contract in `docs/route-contract.md`; full test output in
+  `docs/test-run.txt`.
 
 ## Verification
 

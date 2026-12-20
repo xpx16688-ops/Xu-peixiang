@@ -1,45 +1,43 @@
 # Verification Record
 
 Environment: Windows 11, Ruby 4.0.10 (Bundler 4.0.20), Rails 8.1.4.1,
-Node.js 26.15.0, npm 11.21.3, SQLite.
+Node.js 26.15.0, npm 11.21.3, SQLite. Task 6 adds bcrypt 3.1.22 and
+Kaminari 1.3.3.
 
-## Local verification (completed)
+## Task 6 local verification (completed)
 
 | Check | Command | Result |
 |---|---|---|
 | Dependency check | `bundle check` | satisfied |
 | JavaScript build | `npm run build` | exit 0 |
-| Migrations from scratch | `ruby bin/rails db:create db:migrate` | exit 0; schema matches committed `db/schema.rb` |
-| Rollback and re-migrate | `ruby bin/rails db:rollback STEP=2` then `ruby bin/rails db:migrate` | exit 0; unique email index restored on rollback; schema matches afterward |
+| Migrations from scratch | `ruby bin/rails db:migrate` (8 migrations) | exit 0; `db/schema.rb` matches the committed schema (version `2026_12_20_133200`) |
+| Populated-database FK migration | seed → `db:rollback STEP=2` → `db:migrate` | users/items/claims stayed 3/4/4 in both directions; `PRAGMA foreign_key_check` empty; schema diff empty |
 | Seed data | `ruby bin/rails db:seed` (twice) | exit 0 both times; 3 users, 4 items, 4 claims |
 | Test-environment seeds | `RAILS_ENV=test ruby bin/rails db:seed:replant` | exit 0; 3 users, 4 items, 4 claims |
-| Automated tests | `ruby bin/rails test` | 34 runs, 129 assertions, 0 failures, 0 errors |
-| Ruby style | `ruby bin/rubocop` | 36 files inspected, no offenses |
+| Automated tests | `ruby bin/rails test` | 80 runs, 424 assertions, 0 failures, 0 errors, 0 skips |
+| Request coverage | model + request tests | items and claims: index/show/new/create/edit/update/destroy; auth; 403; 404; 422 errors and retained input; frames; filters/sort/pagination; N+1 query checks |
+| Ruby style | `ruby bin/rubocop` | 44 files inspected, no offenses |
 | Gem audit | `ruby bin/bundler-audit` | no vulnerabilities found |
 | npm audit | `npm audit --audit-level=high` | passed |
-| Brakeman | `ruby bin/brakeman --quiet --no-pager --exit-on-warn --exit-on-error` | no warnings |
-| Local CI | `ruby bin/ci` | passed (all seven steps) |
-| HTTP smoke checks | `GET /up`, `GET /`, `GET /items?...` | 200; `/` shows 4 seeded items; filters return matching cards |
-| `bin/dev` (Git Bash) | `bin/dev` with web + js processes | both processes start; `/up` 200 and JS/CSS assets 200 |
+| Brakeman | `ruby bin/brakeman --quiet --no-pager --exit-on-warn --exit-on-error` | 0 warnings, 0 errors |
+| Local CI | `ruby bin/ci` | passed; all seven steps (39.28s) |
+| HTTP smoke checks | `/up`, `/`, `/items`, `/items/new`, `/items/:id`, `/items/:id/edit`, `/claims`, `/claims/new`, `/claims/:id`, `/claims/:id/edit` | `/up` and all signed-in pages returned 200 in a manual session; guests requesting mutations/claims returned 302 to `/login` |
+| Full test output | [`test-run.txt`](test-run.txt) | captured |
 
-## Clean-clone verification (completed)
+Task 6 database notes:
 
-Performed from a fresh `git clone` of this repository into a temporary
-directory. The clone contained no `.env`, `config/master.key`, `node_modules`,
-SQLite database, or built JavaScript.
+- All three foreign keys now have explicit `ON DELETE CASCADE`;
+  `items.user_id`, `claims.item_id`, `claims.claimant_id`.
+- The FK migration runs with `disable_ddl_transaction!`, disables referential
+  integrity around its explicit transaction, and calls
+  `check_all_foreign_keys_valid!` before re-enabling checks. This preserves
+  existing claims on populated SQLite databases.
+- Additive indexes for filter/sort columns: `items.status`,
+  `items(created_at, id)`, `claims.status`, `claims(created_at, id)`.
+- Password migration backfills existing users with a random bcrypt digest
+  before enforcing `NOT NULL`; seeds set the three demo passwords.
 
-| Step | Command | Result |
-|---|---|---|
-| Install Ruby dependencies | `bundle install` | exit 0; 20 Gemfile dependencies, 106 gems installed |
-| Install JavaScript dependencies | `npm ci` | exit 0 |
-| Create and seed database | `ruby bin/rails db:setup` | exit 0; created `storage/development.sqlite3` and `storage/test.sqlite3`; seeded 3 users, 4 items, 4 claims |
-| Run tests | `ruby bin/rails test` | 34 runs, 129 assertions, 0 failures, 0 errors, 0 skips |
-| Full local CI | `ruby bin/ci` | passed (all seven steps) |
-| Start web + JS processes | Git Bash `bin/dev` (with `PORT=3111`) | `web.1` (Puma) and `js.1` (esbuild watch) both started; esbuild watcher reported its build finished |
-| Health check | `GET /up` | 200 |
-| Home page | `GET /` | 200; 4 item cards; seeded item "Black foldable umbrella" visible |
-| Filtered request | `GET /items?kind=found&status=open` | 200; 1 matching card |
-| Assets | CSS and JS URLs linked from `/` | both 200 |
+## Clean-clone verification (Task 6)
 
-After the run, `git status` in the clone is clean; only ignored runtime files
-(database, logs, built assets) were created.
+This section is completed from a fresh clone after the final Task 6 commit and
+records the README command sequence, tests, and server smoke checks.
