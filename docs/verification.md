@@ -37,7 +37,25 @@ Task 6 database notes:
 - Password migration backfills existing users with a random bcrypt digest
   before enforcing `NOT NULL`; seeds set the three demo passwords.
 
-## Clean-clone verification (Task 6)
+## Clean-clone verification (Task 6, completed)
 
-This section is completed from a fresh clone after the final Task 6 commit and
-records the README command sequence, tests, and server smoke checks.
+Performed from a fresh `git clone` of the Task 6 code/tests into a temporary
+directory. The clone contained no `.env`, `config/master.key`, `node_modules`,
+SQLite database, or built JavaScript.
+
+| Step | Command | Result |
+|---|---|---|
+| Install Ruby dependencies | `bundle install` | exit 0 |
+| Install JavaScript dependencies | `npm ci` | exit 0 |
+| Create and seed database | `ruby bin/rails db:setup` | exit 0; created `storage/development.sqlite3` and `storage/test.sqlite3`; seeded 3 users, 4 items, 4 claims |
+| Run tests | `ruby bin/rails test` | 80 runs, 424 assertions, 0 failures, 0 errors, 0 skips |
+| Full local CI | `ruby bin/ci` | passed in 47.01s (all seven steps) |
+| Start web + JS processes | Git Bash `bin/dev` with `PORT=3113` | `web.1` (Puma) and `js.1` (esbuild watch) both started; esbuild reported its build finished |
+| Health check | `GET /up` | 200 |
+| Home page | `GET /` | 200; 4 item cards; `items_list` frame; seeded item visible |
+| Filters/pagination | `GET /items?kind=found&status=open&sort=oldest&page=1&per_page=10` | 200; 1 matching card |
+| Auth smoke | guest `GET /claims`, `GET /items/new`; login `maya@example.edu` then item/claim pages | guest requests 302 to `/login`; signed-in pages 200 |
+| Assets | CSS and JS URLs linked from `/` | both 200 |
+
+The clone's working tree stayed clean after the run; only ignored runtime files
+(database, logs, built assets) were created.
