@@ -97,4 +97,99 @@ class ItemsIndexTest < ActionDispatch::IntegrationTest
     assert_select ".item-card", count: 0
     assert_select ".empty-state"
   end
+
+  test "supports newest and oldest sorting" do
+    Item.create!(
+      user: users(:maya),
+      title: "Older extra item",
+      description: "Older item for sorting.",
+      kind: "lost",
+      category: "Books",
+      location: "Annex",
+      occurred_on: Date.new(2026, 12, 1),
+      status: "open",
+      created_at: 10.days.ago,
+      updated_at: 10.days.ago
+    )
+    Item.create!(
+      user: users(:maya),
+      title: "Newer extra item",
+      description: "Newer item for sorting.",
+      kind: "found",
+      category: "Books",
+      location: "Annex",
+      occurred_on: Date.new(2026, 12, 2),
+      status: "open",
+      created_at: 10.days.from_now,
+      updated_at: 10.days.from_now
+    )
+
+    get items_path(sort: "oldest")
+    titles = css_select(".item-card__title").map { |element| element.text.strip }
+    assert_equal "Older extra item", titles.first
+
+    get items_path(sort: "newest")
+    titles = css_select(".item-card__title").map { |element| element.text.strip }
+    assert_equal "Newer extra item", titles.first
+
+    get items_path(sort: "not-a-real-sort")
+    assert_response :success
+  end
+
+  test "paginates with per_page and page" do
+    get items_path(per_page: 1, page: 1)
+    assert_select ".item-card", count: 1
+    assert_select ".pagination"
+
+    get items_path(per_page: 1, page: 2)
+    assert_select ".item-card", count: 1
+
+    get items_path(per_page: 999)
+    assert_select ".item-card", count: 2
+
+    get items_path(page: 0)
+    assert_response :success
+    assert_select ".item-card", count: 2
+  end
+
+  test "returns a matching items_list Turbo Frame for a frame request" do
+    get items_path(kind: "lost"), headers: { "Turbo-Frame" => "items_list" }
+
+    assert_response :success
+    assert_select "turbo-frame#items_list"
+    assert_select ".item-card", count: 1
+  end
+
+  test "items index preloads users and claims without N+1 queries" do
+    get items_path
+    baseline = count_queries { get items_path }
+
+    3.times do |index|
+      Item.create!(
+        user: users(:maya),
+        title: "Extra query-count item #{index}",
+        description: "Extra item for query counting.",
+        kind: "lost",
+        category: "Books",
+        location: "Annex",
+        occurred_on: Date.new(2026, 12, 20),
+        status: "open"
+      )
+    end
+
+    with_extra_items = count_queries { get items_path }
+    assert_equal baseline, with_extra_items
+  end
+
+  test "handles huge or array pagination parameters and array keyword safely" do
+    get items_path(page: "99999999999999999999999999")
+    assert_response :success
+
+    get items_path(per_page: "999999999999")
+    assert_response :success
+
+    get "/items?page[]=1&per_page[]=2&q[]=umbrella"
+    assert_response :success
+    assert_select ".item-card", count: 2
+  end
 end
