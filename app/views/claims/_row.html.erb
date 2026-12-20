@@ -3,7 +3,7 @@
     <p class="claim-row__meta">
       <%= link_to claim.claimant.name, claim_path(claim) %>
       <span aria-hidden="true">&middot;</span>
-      <span class="status status--<%= claim.status %>"><%= claim.status.capitalize %></span>
+      <span class="status status--<%= claim.status %>" tabindex="-1" data-stream-focus-fallback><%= claim.status.capitalize %></span>
     </p>
     <p class="claim-row__message"><%= claim.message %></p>
   </div>

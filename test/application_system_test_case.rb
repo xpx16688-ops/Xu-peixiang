@@ -23,16 +23,10 @@ module ChromeResetWithoutWildcardOrigin
 end
 
 Capybara::Selenium::Driver::ChromeDriver.prepend(ChromeResetWithoutWildcardOrigin)
-
-Capybara.register_driver :selenium_chrome_headless do |app|
-  options = Selenium::WebDriver::Chrome::Options.new
-  options.add_argument("--headless=new")
-  options.add_argument("--disable-gpu")
-  options.add_argument("--window-size=1440,1200")
-  options.add_option("goog:loggingPrefs", { browser: "ALL" })
-  Capybara::Selenium::Driver.new(app, browser: :chrome, options: options)
-end
+Capybara.default_set_options = { rapid: false }
 
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
-  driven_by :selenium, using: :headless_chrome, screen_size: [ 1440, 1200 ]
+  driven_by :selenium, using: :headless_chrome, screen_size: [ 1440, 1200 ] do |options|
+    options.add_option("goog:loggingPrefs", { browser: "ALL" })
+  end
 end

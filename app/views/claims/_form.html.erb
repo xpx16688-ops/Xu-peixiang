@@ -9,8 +9,8 @@
         <%= form.collection_select :item_id, @items, :id, :title,
                                    { include_blank: "Select an item" },
                                    class: "field__select", required: true,
-                                   aria: field_aria(claim, :item_id) %>
-        <%= field_error(claim, :item_id) %>
+                                   aria: field_aria(claim, :item_id, extra_attributes: [ :item, :claimant_id ]) %>
+        <%= field_error(claim, :item_id, extra_attributes: [ :item, :claimant_id ]) %>
       </div>
     <% end %>
 

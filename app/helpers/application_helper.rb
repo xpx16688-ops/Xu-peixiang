@@ -7,8 +7,9 @@ module ApplicationHelper
     "#{object.model_name.param_key}_#{attribute}_error"
   end
 
-  def field_aria(object, attribute)
-    return {} unless object.errors[attribute].any?
+  def field_aria(object, attribute, extra_attributes: [])
+    attributes = [ attribute, *extra_attributes ]
+    return {} unless attributes.any? { |name| object.errors[name].any? }
 
     {
       invalid: true,
@@ -16,12 +17,14 @@ module ApplicationHelper
     }
   end
 
-  def field_error(object, attribute)
-    message = object.errors.full_messages_for(attribute).first
-    return if message.blank?
+  def field_error(object, attribute, extra_attributes: [])
+    messages = [ attribute, *extra_attributes ]
+               .flat_map { |name| object.errors.full_messages_for(name) }
+               .uniq
+    return if messages.empty?
 
     tag.p(
-      message,
+      messages.join(" "),
       id: field_error_id(object, attribute),
       class: "field__error",
       data: { field_error_for: "#{object.model_name.param_key}_#{attribute}" }

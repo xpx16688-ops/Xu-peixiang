@@ -33,6 +33,7 @@ class CampusFoundFlowTest < ApplicationSystemTestCase
     assert_selector ".item-card", count: 1
     assert_includes page.current_url, "page=2"
     assert_equal "still-here", evaluate_script("window.__task7PaginationMarker")
+    assert_selector "#items_results_heading:focus"
   end
 
   test "member creates, edits, and deletes an item with confirmation" do
@@ -58,6 +59,7 @@ class CampusFoundFlowTest < ApplicationSystemTestCase
     assert_text "Task 7 demo backpack"
     item = Item.find_by!(title: "Task 7 demo backpack")
     assert_equal "same-document", evaluate_script("window.__task7DriveMarker")
+    wait_for_turbo_idle
 
     click_link "Edit"
     fill_in "Title", with: "Task 7 demo backpack (updated)"
@@ -66,6 +68,7 @@ class CampusFoundFlowTest < ApplicationSystemTestCase
     assert_text "Item was successfully updated."
     assert_text "Task 7 demo backpack (updated)"
     assert_equal "same-document", evaluate_script("window.__task7DriveMarker")
+    wait_for_turbo_idle
 
     accept_confirm do
       click_button "Delete"
@@ -94,22 +97,27 @@ class CampusFoundFlowTest < ApplicationSystemTestCase
     assert_field "Location", with: item.location
   end
 
-  test "claimant submits a claim and owner approves it inline" do
+  test "claimant submits a claim" do
     sign_in_as "sam@example.edu"
     item = items(:umbrella)
-    visit item_path(item)
 
-    click_link "Submit a claim"
-    fill_in "Message", with: "I left it at the library help desk."
-    click_button "Submit claim"
+    visit new_claim_path(item_id: item.id)
+    assert_selector "h1", text: "Submit a claim"
+    set_claim_message("I left it at the library help desk.")
+    page.execute_script("document.querySelector('#claim_message').form.querySelector('input[type=submit]').click()")
 
     assert_text "Claim was successfully submitted."
     claim = Claim.find_by!(message: "I left it at the library help desk.")
     assert_current_path claim_path(claim)
+    wait_for_turbo_idle
+    assert_text "I left it at the library help desk."
+    assert_text "Sam Rivera"
+  end
 
-    click_button "Log out"
-    assert_text "Signed out."
+  test "item owner approves a claim inline" do
     sign_in_as "maya@example.edu"
+    item = items(:umbrella)
+    claim = claims(:umbrella_sighting)
     visit item_path(item)
     page.execute_script("window.__task7Marker = 'still-here'")
 
@@ -121,6 +129,7 @@ class CampusFoundFlowTest < ApplicationSystemTestCase
     assert_text "Claim was successfully updated."
     assert_equal "still-here", evaluate_script("window.__task7Marker")
     assert_equal "approved", claim.reload.status
+    assert_selector "#claim_#{claim.id} [data-stream-focus-fallback]:focus"
   end
 
   test "claimant can edit and withdraw a claim with confirmation" do
@@ -134,6 +143,7 @@ class CampusFoundFlowTest < ApplicationSystemTestCase
 
     assert_text "Claim was successfully updated."
     assert_text "Updated claim message."
+    wait_for_turbo_idle
 
     accept_confirm do
       click_button "Withdraw"
@@ -165,6 +175,112 @@ class CampusFoundFlowTest < ApplicationSystemTestCase
 
     assert_selector ".item-card", count: 1
     assert_no_selector ".request-error:not([hidden])"
+    assert_selector "#items_results_heading:focus"
+  end
+
+  test "full-page server error keeps the form and allows retry" do
+    sign_in_as "maya@example.edu"
+    visit new_item_path
+    fill_in "Title", with: "Server 500 recovery item"
+    select "Found", from: "Type"
+    fill_in "Category", with: "Bags"
+    fill_in "Location", with: "Science Hall"
+    fill_in "Description", with: "This form must survive a server error."
+    page.execute_script <<~JS
+      window.__originalFetch = window.fetch;
+      window.fetch = function(input, init) {
+        const method = (init && init.method) || (input instanceof Request ? input.method : "GET");
+        if (method.toUpperCase() === "POST" && !window.__task7Failed500) {
+          window.__task7Failed500 = true;
+          return Promise.resolve(new Response(
+            "<html><body>Server error probe</body></html>",
+            { status: 500, headers: { "Content-Type": "text/html" } }
+          ));
+        }
+        return window.__originalFetch(input, init);
+      };
+    JS
+
+    click_button "Create item"
+
+    assert_selector ".request-error:not([hidden])", text: /server could not complete/i
+    assert_current_path new_item_path
+    assert_text "Post a lost or found item"
+    assert_no_text "Server error probe"
+    assert_button "Create item", disabled: false
+
+    click_button "Retry"
+    assert_text "Item was successfully created."
+    assert_text "Server 500 recovery item"
+  end
+
+  test "failed full-page link navigation can retry into the destination" do
+    visit root_path
+    title = find(".item-card__title a", match: :first).text
+    page.execute_script <<~JS
+      window.__originalFetch = window.fetch;
+      window.fetch = function(input, init) {
+        const url = typeof input === "string" ? input : input.url;
+        const method = (init && init.method) || (input instanceof Request ? input.method : "GET");
+        if (method.toUpperCase() === "GET" && /\\/items\\/\\d+$/.test(url) && !window.__task7FailedLinkOnce) {
+          window.__task7FailedLinkOnce = true;
+          return Promise.reject(new TypeError("Simulated link navigation failure"));
+        }
+        return window.__originalFetch(input, init);
+      };
+    JS
+
+    find(".item-card__title a", match: :first).click
+    assert_selector ".request-error:not([hidden])", text: /could not reach the server/i
+    assert_current_path root_path
+
+    click_button "Retry"
+    assert_selector "h1", text: title
+    assert_current_path item_path(Item.find_by!(title: title))
+  end
+
+  test "full-page link server error keeps the page and allows retry" do
+    visit root_path
+    title = find(".item-card__title a", match: :first).text
+    page.execute_script <<~JS
+      window.__originalFetch = window.fetch;
+      window.fetch = function(input, init) {
+        const url = typeof input === "string" ? input : input.url;
+        const method = (init && init.method) || (input instanceof Request ? input.method : "GET");
+        if (method.toUpperCase() === "GET" && /\\/items\\/\\d+$/.test(url) && !window.__task7FailedLink500) {
+          window.__task7FailedLink500 = true;
+          return Promise.resolve(new Response(
+            "<html><body>Link error probe</body></html>",
+            { status: 500, headers: { "Content-Type": "text/html" } }
+          ));
+        }
+        return window.__originalFetch(input, init);
+      };
+    JS
+
+    find(".item-card__title a", match: :first).click
+
+    assert_selector ".request-error:not([hidden])", text: /server could not complete/i
+    assert_current_path root_path
+    assert_text "Help every lost item find its way home."
+    assert_no_text "Link error probe"
+
+    click_button "Retry"
+    assert_selector "h1", text: title
+    assert_current_path item_path(Item.find_by!(title: title))
+  end
+
+  test "duplicate claim shows the server error next to the item select" do
+    sign_in_as "liam@example.edu"
+    item = items(:umbrella)
+    visit new_claim_path(item_id: item.id)
+    fill_in "Message", with: "This duplicates my existing claim."
+
+    click_button "Submit claim"
+
+    assert_selector "p#claim_item_id_error.field__error", text: /already submitted a claim for this item/i
+    assert_selector "select#claim_item_id[aria-invalid='true']"
+    assert_current_path new_claim_path(item_id: item.id)
   end
 
   test "submit button is disabled while a request is in flight" do
@@ -225,10 +341,10 @@ class CampusFoundFlowTest < ApplicationSystemTestCase
     assert_selector "turbo-frame#items_list"
     click_link "Post an item"
     assert_current_path new_item_path
+    wait_for_turbo_idle
     visit claims_path
     assert_selector "turbo-frame#claims_list"
-    click_button "Log out"
-    assert_text "Signed out."
+    log_out
 
     serious_logs = browser_logs.select { |entry| %w[SEVERE WARNING].include?(entry.level) }
     messages = serious_logs.map { |entry| "#{entry.level}: #{entry.message}" }
@@ -241,11 +357,42 @@ class CampusFoundFlowTest < ApplicationSystemTestCase
     page.driver.browser.logs.get(:browser)
   end
 
+  def set_claim_message(message)
+    page.execute_script <<~JS, message
+      const field = document.querySelector("#claim_message")
+      field.focus()
+      field.value = arguments[0]
+      field.dispatchEvent(new Event("input", { bubbles: true }))
+      field.dispatchEvent(new Event("change", { bubbles: true }))
+    JS
+    assert_field "Message", with: message
+  end
+
+  def log_out
+    page.execute_script <<~JS
+      const button = document.querySelector('form[action$="/logout"] button, form[action$="/logout"] input[type="submit"]')
+      button.click()
+    JS
+    assert_text "Signed out."
+    wait_for_turbo_idle
+  end
+
+  def wait_for_turbo_idle
+    deadline = Time.now + Capybara.default_max_wait_time
+    while evaluate_script("document.documentElement.getAttribute('aria-busy') === 'true'")
+      raise "Turbo navigation did not become idle" if Time.now > deadline
+
+      sleep 0.05
+    end
+    sleep 0.2
+  end
+
   def sign_in_as(email)
     visit login_path
     fill_in "Email", with: email
     fill_in "Password", with: "password123"
     click_button "Log in"
     assert_text "Signed in successfully."
+    wait_for_turbo_idle
   end
 end

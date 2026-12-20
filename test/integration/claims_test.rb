@@ -122,7 +122,34 @@ class ClaimsTest < ActionDispatch::IntegrationTest
 
     assert_response :unprocessable_entity
     assert_select ".form-errors", text: /already submitted a claim for this item/
+    assert_select "p#claim_item_id_error.field__error", text: /already submitted a claim for this item/
+    assert_select "select[name='claim[item_id]'][aria-invalid='true'][aria-describedby='claim_item_id_error']"
     assert_select "textarea[name='claim[message]']", text: "Second claim"
+  end
+
+  test "owner self-claim returns 422 with the error next to the item field" do
+    sign_in_as(users(:maya))
+
+    assert_no_difference "Claim.count" do
+      post claims_path, params: { claim: { item_id: items(:umbrella).id, message: "This is my umbrella." } }
+    end
+
+    assert_response :unprocessable_entity
+    assert_select ".form-errors", text: /item owner/
+    assert_select "p#claim_item_id_error.field__error", text: /item owner/
+    assert_select "select[name='claim[item_id]'][aria-invalid='true'][aria-describedby='claim_item_id_error']"
+  end
+
+  test "invalid item id returns 422 with the error next to the item field" do
+    sign_in_as(users(:desk))
+
+    assert_no_difference "Claim.count" do
+      post claims_path, params: { claim: { item_id: 999_999, message: "Claim for a missing item." } }
+    end
+
+    assert_response :unprocessable_entity
+    assert_select "p#claim_item_id_error.field__error", text: /Item must exist/
+    assert_select "select[name='claim[item_id]'][aria-invalid='true'][aria-describedby='claim_item_id_error']"
   end
 
   test "claimant can update their message but not the status" do
