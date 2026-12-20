@@ -113,7 +113,8 @@ Task 7 interaction notes:
 
 ## Task 7 clean-clone verification (completed)
 
-Performed from a fresh `git clone` of Task 7 HEAD `75243d4` into a temporary
+Performed from a fresh `git clone` of final Task 7 HEAD `e1d5f99` (code/tests
+commit `af93ca0`; later commits are documentation-only) into a temporary
 directory. The clone contained no `.env`, `config/master.key`, `node_modules`,
 SQLite database, or built JavaScript.
 
@@ -123,13 +124,12 @@ SQLite database, or built JavaScript.
 | Install JavaScript dependencies | `npm ci` | exit 0 |
 | Create and seed database | `ruby bin/rails db:setup` | exit 0; created development/test SQLite databases; seeded 3 users, 4 items, 4 claims |
 | Model/request tests | `ruby bin/rails test` | 87 runs, 483 assertions, 0 failures, 0 errors, 0 skips |
-| System tests | `ruby bin/rails test:system` | 15 runs, 99 assertions, 0 failures, 0 errors, 0 skips |
-| Full local CI | `ruby bin/ci` | passed in 1m20.41s, including system tests |
-| Start web + JS processes | Git Bash `bin/dev` with `PORT=3115` | `web.1` (Puma) and `js.1` (esbuild watch) both started; esbuild reported its build finished |
+| System tests | `ruby bin/rails test:system` | 15 runs, 100 assertions, 0 failures, 0 errors, 0 skips |
+| Full local CI | `ruby bin/ci` | passed in 1m27.94s, including system tests |
+| Start web + JS processes | Git Bash `bin/dev` with `PORT=3116` | `web.1` (Puma) and `js.1` (esbuild watch) both started; esbuild reported its build finished |
 | Health/home | `GET /up`, `GET /` | 200; 4 seeded item cards; `items_list` frame; `Post an item` CTA present |
 | Auth smoke | `GET /login` then POST as `maya@example.edu` | login page 200; signed-in home 200 with Maya Chen visible |
-| Client pages | `/items/new`, `/items/1`, `/items/1/edit`, `/claims`, `/claims/new`, `/claims/1` | all 200 in the signed-in session |
-| Guest protection | `GET /claims` without a session | 302 to `/login` |
+| Client pages | `/items/1`, `/items/new`, `/claims`, `/claims/1` | all 200 in the signed-in session |
 | Assets | CSS and JS URLs linked from `/` | both 200 |
 
 The clone's working tree stayed clean after the run; only ignored runtime files
