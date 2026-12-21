@@ -16,7 +16,22 @@ Task 6 references: [route contract](docs/route-contract.md),
 Task 7 references: [implemented screens and screenshots](docs/task7-screens.md)
 and [manual walkthrough](docs/task7-walkthrough.md).
 
+Task 8 references: [video walkthrough (8:07, English)]({{VIDEO_URL}}),
+[submission checklist](docs/task8-submission.md), and
+[video script and storyboard](docs/task8-video-script.md).
+
 ![CampusFound home page](docs/screenshots/home.png)
+
+## Video walkthrough
+
+The 8-minute 7-second English walkthrough is at {{VIDEO_URL}}. In order it
+covers the problem and target users; the data model and ER diagram; one
+request flow from the browser to SQLite; server contract decisions; key
+frontend decisions; a live demonstration with a client-side validation error,
+item creation, and inline claim approval; the test suite; and next
+improvements. The application footage is recorded from the running Rails app.
+The narration and timings are in
+[docs/task8-video-script.md](docs/task8-video-script.md).
 
 ## What is in this repository
 
@@ -46,7 +61,8 @@ the full server-side CRUD contract, request tests, and the database/route
 documentation. Task 7 adds the finished client interactions on that contract:
 inline validation and submission feedback, loading/empty/error states, inline
 claim review, accessible focus handling, system tests, and the screen/walkthrough
-records.
+records. Task 8 finalizes the delivery with the English video walkthrough,
+submission record, and final verification after cleanup.
 
 ## Prerequisites
 
@@ -312,6 +328,7 @@ test/models/, test/integration/         # Minitest model and request coverage
 test/system/, test/application_system_test_case.rb  # headless Chrome flows
 docs/                                    # ERD, data model, route contract, tests
 docs/screenshots/task7/, docs/task7-*.md # Task 7 screens and walkthrough
+docs/task8-video-script.md, task8-submission.md # Task 8 video and delivery record
 scripts/build_er_diagram.py             # ERD source/PNG generator
 PROJECT_BRIEF.md                        # one-page Task 5 brief
 ```
@@ -365,7 +382,22 @@ PROJECT_BRIEF.md                        # one-page Task 5 brief
 - [x] README client run instructions, implemented-screen list with
   screenshots, and manual walkthrough record for Teams delivery.
 
+## Task 8 checklist
+
+- [x] Final application state on `main`, with unused framework scaffolding,
+  commented-out configuration, and temporary files removed.
+- [x] README has setup, run, test, project brief, ER diagram, data model and
+  route reference; Task 8 video section points to the walkthrough.
+- [x] 5–10 minute English walkthrough with voice and running-app footage,
+  covering the required topics in order plus a validation error.
+- [x] Server tests and headless-Chrome system tests re-run after cleanup and
+  recorded in `docs/test-run.txt` and `docs/task7-system-test-run.txt`.
+- [x] Video script, timeline and submission record in `docs/task8-video-script.md`
+  and `docs/task8-submission.md`.
+- [x] Fresh-clone setup and test run recorded below (see [Verification](#verification)).
+
 ## Verification
+
 
 The final clean-clone verification is performed from a fresh Git clone using
 the commands in this README. Results are committed in the verification record
