@@ -64,6 +64,25 @@ Subsequent changes after `58b0c84` are documentation/verification updates only.
 The clone's working tree stayed clean after the run; only ignored runtime files
 (database, logs, built assets) were created.
 
+## Task 8 clean-clone verification (completed)
+
+Performed on 2026-12-21 from a fresh `git clone` of Task 8 commit `952e0b1`
+(documentation, scaffolding cleanup, Task 8 submission record and video script)
+into a temporary directory. The clone contained no `.env`, `config/master.key`,
+`node_modules`, SQLite database, or built JavaScript.
+
+| Step | Command | Result |
+|---|---|---|
+| Install Ruby dependencies | `bundle install` | exit 0 |
+| Install JavaScript dependencies | `npm ci` | exit 0 |
+| Create and seed database | `copy .env.example .env`; `ruby bin/rails db:setup` | created development/test SQLite databases; seeded 3 users, 4 items, 4 claims |
+| Model/request tests | `ruby bin/rails test` | 87 runs, 483 assertions, 0 failures, 0 errors, 0 skips |
+| System tests | `ruby bin/rails test:system` | 15 runs, 100 assertions, 0 failures, 0 errors, 0 skips |
+
+The local Task 8 CI run on the same commit also passed RuboCop, Brakeman,
+bundler-audit, npm audit, seeds replant and system tests; full output is in
+`docs/task8-ci-run.txt`.
+
 ## Task 7 local verification (completed)
 
 | Check | Command | Result |

@@ -16,7 +16,7 @@ Task 6 references: [route contract](docs/route-contract.md),
 Task 7 references: [implemented screens and screenshots](docs/task7-screens.md)
 and [manual walkthrough](docs/task7-walkthrough.md).
 
-Task 8 references: [video walkthrough (8:07, English)]({{VIDEO_URL}}),
+Task 8 references: [video walkthrough (9:48, English)](https://youtu.be/XJbxsSy9cKI),
 [submission checklist](docs/task8-submission.md), and
 [video script and storyboard](docs/task8-video-script.md).
 
@@ -24,7 +24,7 @@ Task 8 references: [video walkthrough (8:07, English)]({{VIDEO_URL}}),
 
 ## Video walkthrough
 
-The 8-minute 7-second English walkthrough is at {{VIDEO_URL}}. In order it
+The 9-minute 48-second English walkthrough is at https://youtu.be/XJbxsSy9cKI. In order it
 covers the problem and target users; the data model and ER diagram; one
 request flow from the browser to SQLite; server contract decisions; key
 frontend decisions; a live demonstration with a client-side validation error,
